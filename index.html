@@ -66,6 +66,7 @@ h2{font-size:16px;margin:4px 0 6px;color:var(--pri)}
 .tn{font-size:28px;font-weight:700}.tl{font-size:14px;font-weight:600}.ts{font-size:12px;color:var(--mu)}
 .tile.ok .tn{color:var(--g)}.tile.mid .tn{color:var(--y)}.tile.bad .tn{color:var(--r)}
 h3{font-size:15px;margin:18px 0 6px}
+.devbox{background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:8px 10px;font-size:14px;margin:8px 0}
 .tw{overflow-x:auto}.tb{border-collapse:collapse;width:100%;font-size:14px}
 .tb th,.tb td{border:1px solid var(--bd);padding:6px;text-align:center;white-space:nowrap}.tb th{background:#f8fafc}
 .tb .l{text-align:left}.tb td.ok{background:#dcfce7}.tb td.mid{background:#fef9c3}.tb td.bad{background:#fee2e2}
@@ -162,6 +163,7 @@ summary{cursor:pointer}
         <h2 id="listTitle">รายการเคส</h2>
         <div style="display:flex;gap:8px">
           <select id="fUnit" style="width:auto"></select>
+          <button class="btn ghost hidden" id="btnTubes" style="padding:8px 12px">🔗 ทะเบียนสาย</button>
           <button class="btn ghost" id="btnReload" style="padding:8px 12px">↻</button>
         </div>
       </div>
@@ -333,6 +335,7 @@ function start(){
   $('fUnit').classList.toggle('hidden',u.role==='UNIT');
   $('listTitle').textContent = u.role==='UNIT' ? 'เคสที่ต้องเยี่ยม' : 'รายการเคสและการตอบกลับ';
   if (u.ward) $('f_ward').value=u.ward;
+  $('btnTubes').classList.toggle('hidden',!['UNIT','PM','ICN'].includes(u.role));
   buildTypes(); initDash(); initIU();
   go(tabs[0][0]);
 }
@@ -431,9 +434,10 @@ async function loadList(){
 }
 function renderList(){
   const cnt={}; S.cases.forEach(c=>cnt[c.state]=(cnt[c.state]||0)+1);
-  const answered=S.cases.filter(c=>['ONTIME','LATE'].includes(c.state)).length;
-  const closed=S.cases.filter(c=>!['WAIT','DUE'].includes(c.state)).length; // พ้นกำหนด 7 วันแล้ว หรือเยี่ยมแล้ว
-  const rate = closed ? Math.round(S.cases.filter(c=>c.state==='ONTIME').length*100/closed) : null;
+  const kc=S.cases.filter(c=>c.source!=='DEVICE'); // ตัวชี้วัดหลังจำหน่าย ไม่นับเคสจากทะเบียนสาย
+  const answered=kc.filter(c=>['ONTIME','LATE'].includes(c.state)).length;
+  const closed=kc.filter(c=>!['WAIT','DUE'].includes(c.state)).length; // พ้นกำหนด 7 วันแล้ว หรือเยี่ยมแล้ว
+  const rate = closed ? Math.round(kc.filter(c=>c.state==='ONTIME').length*100/closed) : null;
   $('chips').innerHTML = `<span class="chip ${S.state===''?'on':''}" data-s="">ทั้งหมด ${S.cases.length}</span>`+
     STATES.filter(s=>cnt[s[0]]).map(([k,l])=>`<span class="chip ${S.state===k?'on':''}" data-s="${k}"><span class="badge b-${k}">${cnt[k]}</span> ${l}</span>`).join('')+
     (rate!==null?`<span class="chip" style="cursor:default">ตอบกลับทันเวลา <b>${rate}%</b> (${answered} ตอบกลับแล้ว)</span>`:'');
@@ -443,8 +447,8 @@ function renderList(){
     <div class="case s-${c.state}" data-id="${c.case_id}">
       <div style="flex:1">
         <b>${esc(c.prefix)}${esc(c.fullname)}</b> <span class="meta">HN ${esc(c.hn)} · ${esc(c.age)}</span><br>
-        <span class="meta">ม.${esc(c.moo)} ${esc(c.tambon)} · ${S.user.role!=='UNIT'?esc(unitName(c.unit_code))+' · ':''}จำหน่าย ${thDate(c.dc_date)} (${c.days_since_dc} วัน)</span><br>
-        ${c.types.split(',').map(t=>`<span class="tag">${TYPE_LABEL[t]}</span>`).join('')}
+        <span class="meta">ม.${esc(c.moo)} ${esc(c.tambon)} · ${S.user.role!=='UNIT'?esc(unitName(c.unit_code))+' · ':''}${c.source==='DEVICE'?'เริ่มเฝ้าระวัง':'จำหน่าย'} ${thDate(c.dc_date)} (${c.days_since_dc} วัน)</span><br>
+        ${c.types.split(',').map(t=>`<span class="tag">${TYPE_LABEL[t]}</span>`).join('')}${c.source==='DEVICE'?'<span class="tag" style="background:#e0e7ff;color:#3730a3">📎 ทะเบียนสาย</span>':''}${c.device_id&&c.source!=='DEVICE'?'<span class="tag" style="background:#e0e7ff;color:#3730a3">🔗</span>':''}
       </div>
       <div style="text-align:right"><span class="badge b-${c.state}">${esc(c.state_label)}</span>
         ${c.last_result?`<div style="margin-top:4px"><span class="badge b-${c.last_result==='ไม่ติดเชื้อ'?'ONTIME':'NORESP'}">${c.last_result==='ไม่ติดเชื้อ'?'ไม่ติดเชื้อ':'⚠ '+esc(c.last_result.split(':')[0])}</span></div>`:''}
@@ -458,14 +462,15 @@ async function openCase(id){
   $('sheet').innerHTML='<div class="empty">กำลังโหลด...</div>'; $('modal').classList.add('show');
   try{
     const c=await api('getCase',{case_id:id});
-    const det=Object.entries(c.details||{}).map(([k,v])=>{
+    const det=Object.entries(c.details||{}).filter(([k])=>k!=='from_device').map(([k,v])=>{
       const lab=SUB_ALL.find(f=>f[0]===k); return `<div>${lab?lab[1].replace(/\s*\(คำนวณ.*\)$/,''):k}</div><div>${/^\d{4}-\d{2}-\d{2}$/.test(v)?thDate(v):esc(v).split(' | ').join('<br>')}</div>`; }).join('');
     $('sheet').innerHTML=`
       <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
         <div><h2 style="margin:0">${esc(c.prefix)}${esc(c.fullname)}</h2><span class="meta" style="color:var(--mu);font-size:13px">${c.case_id}</span></div>
         <span class="badge b-${c.state}">${esc(c.state_label)}</span>
       </div>
-      <div style="margin:8px 0">${c.types.split(',').map(t=>`<span class="tag">${TYPE_LABEL[t]}</span>`).join('')}</div>
+      <div style="margin:8px 0">${c.types.split(',').map(t=>`<span class="tag">${TYPE_LABEL[t]}</span>`).join('')}${c.source==='DEVICE'?' <span class="tag" style="background:#e0e7ff;color:#3730a3">📎 จากทะเบียนสาย</span>':''}</div>
+      ${deviceHtml(c)}
       <div class="kv">
         <div>HN / AN</div><div>${esc(c.hn)} / ${esc(c.an||'-')}</div>
         <div>เพศ / อายุ</div><div>${esc(c.sex||'-')} / ${esc(c.age||'-')}</div>
@@ -474,7 +479,7 @@ async function openCase(id){
         <div>เบอร์ติดต่อ</div><div>${c.phone?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:'-'}</div>
         <div>รพ.สต.</div><div>${esc(unitName(c.unit_code))}</div>
         <div>การวินิจฉัย</div><div>${esc(c.dx)}</div>
-        <div>รับไว้ / จำหน่าย</div><div>${thDate(c.admit_date)} / ${thDate(c.dc_date)}</div>
+        ${c.source==='DEVICE'?`<div>เริ่มเฝ้าระวัง</div><div>${thDate(c.dc_date)}</div>`:`<div>รับไว้ / จำหน่าย</div><div>${thDate(c.admit_date)} / ${thDate(c.dc_date)}</div>`}
         <div>ตึก / ผู้ลงทะเบียน</div><div>${esc(c.ward||'-')} / ${esc(c.reg_by)}</div>
         ${det}
         <div>ข้อมูลส่งต่อ</div><div>${esc(c.note||'-')}</div>
@@ -735,7 +740,9 @@ function fillMonths(){
 }
 async function loadDash(){
   fillMonths(); $('dashBody').innerHTML='<div class="empty">กำลังโหลด...</div>';
-  try{ S.dash=await api('dashboard',{fy:$('dFy').value}); renderDash(); }
+  try{ S.dash=await api('dashboard',{fy:$('dFy').value});
+    S.dash.cases=S.dash.cases.filter(c=>c.source!=='DEVICE'); // ตัวชี้วัดตอบกลับหลังจำหน่าย นับเฉพาะเคสจากตึกผู้ป่วยใน
+    renderDash(); }
   catch(e){ $('dashBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
 }
 function dashUnits(){ const u=$('dUnit').value; return S.units.filter(x=>!u||x.code===u); }
@@ -763,7 +770,7 @@ function renderDash(){
   // ตามตำแหน่ง
   h+=`<h3>ผลการเฝ้าระวังแยกตามตำแหน่ง/โรค</h3><div class="tw"><table class="tb"><tr><th>ตำแหน่ง</th><th>เฝ้าระวัง</th><th>ไม่ติดเชื้อ</th><th>สงสัย</th><th>ติดเชื้อ</th><th>อัตราติดเชื้อ</th></tr>`+
     TYPES.map(([k,l])=>{ const s=infStat(visits,[k]); if(!s.n) return ''; return `<tr><td class="l">${l}</td><td>${s.n}</td><td>${s.n-s.inf-s.sus}</td><td>${s.sus}</td><td class="${s.inf?'bad':''}">${s.inf}</td><td>${pct(s.inf,s.n)}%</td></tr>`; }).join('')+`</table></div>`;
-  h+=`<p class="note">ร้อยละตอบกลับ = เคสที่ รพ.สต. เยี่ยมและบันทึกผลภายใน 30 วัน ÷ เคสที่พ้นกำหนด 7 วันแล้ว (ไม่นับเคสที่ยังอยู่ระหว่างรอ) · ผลติดเชื้อนับรายตำแหน่งต่อเคส ใช้ผลที่รุนแรงที่สุด</p>`;
+  h+=`<p class="note">ไม่นับเคสที่เริ่มจากทะเบียนแผล/อุปกรณ์สาย ในตัวชี้วัดการตอบกลับ (นับเฉพาะผลติดเชื้อ) · ร้อยละตอบกลับ = เคสที่ รพ.สต. เยี่ยมและบันทึกผลภายใน 30 วัน ÷ เคสที่พ้นกำหนด 7 วันแล้ว (ไม่นับเคสที่ยังอยู่ระหว่างรอ) · ผลติดเชื้อนับรายตำแหน่งต่อเคส ใช้ผลที่รุนแรงที่สุด</p>`;
   $('dashBody').innerHTML=h;
 }
 
@@ -962,6 +969,61 @@ function editEX(id){
     $('modal').classList.remove('show'); toast('✅ อัปเดตแล้ว'); loadIU(); }catch(e){ toast(e.message); } };
 }
 
+/* ===== เชื่อมระบบแผล/อุปกรณ์สาย ===== */
+const TUBE_NAME = {FOLEY:"Retained Foley cath",CYSTO:'Cystostomy'};
+const mooOf = a => { const m=String(a||'').match(/(?:ม\.|หมู่(?:ที่)?)\s*(\d+)/); return m?m[1]:''; };
+async function openDevices(){
+  $('sheet').innerHTML='<div class="empty">กำลังอ่านทะเบียนระบบแผล/อุปกรณ์สาย...</div>'; $('modal').classList.add('show');
+  try{
+    const l=await api('deviceList'); S.tubes=l;
+    const today=nowTH();
+    $('sheet').innerHTML=`<h2 style="margin:0">🔗 ผู้คาสายสวนปัสสาวะในทะเบียนแผล/อุปกรณ์สาย</h2>
+      <p style="font-size:13px;color:var(--mu);margin:4px 0 10px">รายการ Foley/Cystostomy ที่ยังใช้อยู่ · กด "เริ่มเฝ้าระวัง" เพื่อสร้างเคส IPC โดยไม่ต้องกรอกซ้ำ</p>
+      ${l.length?l.map(t=>{ const late=t.next_due&&t.next_due<today;
+        return `<div class="visit">
+        <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(t.fullname)}</b><span class="tag">${TUBE_NAME[t.type]}</span></div>
+        <div style="font-size:13px;color:var(--mu)">HN ${esc(t.hn)} · ${esc(t.age)} · ${esc(t.address||'-')}${S.user.role!=='UNIT'?' · '+esc(unitName(t.unit_code)||'หน่วยไม่ตรง'):''}</div>
+        <div style="font-size:13px">เปลี่ยนสายล่าสุด ${thDate(t.last_change||t.start_date)} · ครบเปลี่ยน <b style="color:${late?'var(--r)':'inherit'}">${thDate(t.next_due)}${late?' (เกินกำหนด)':''}</b></div>
+        <div style="margin-top:6px">${t.ipc_case_id
+          ? `<span class="badge b-${t.ipc_result&&t.ipc_result!=='ไม่ติดเชื้อ'?'NORESP':'ONTIME'}">IPC: ${esc(t.ipc_result||t.ipc_state)}</span> <button class="btn ghost" style="padding:4px 10px;font-size:13px" onclick="openCase('${t.ipc_case_id}')">ดูเคส ${t.ipc_case_id}</button>${t.ipc_linked?'':` <button class="btn ghost" style="padding:4px 10px;font-size:13px" onclick="startDevice('${t.did}')">ผูกรายการ</button>`}`
+          : (S.user.role==='ICN'?'<span style="font-size:13px;color:var(--mu)">ยังไม่มีเคส IPC</span>':`<button class="btn" style="padding:6px 12px;font-size:14px" onclick="startDevice('${t.did}')">▶ เริ่มเฝ้าระวัง</button>`)}</div>
+      </div>`; }).join(''):'<div class="empty">ไม่มีผู้คาสายในทะเบียน</div>'}
+      <button class="btn ghost full" onclick="$('modal').classList.remove('show')">ปิด</button>`;
+  }catch(e){ $('sheet').innerHTML=`<div class="empty">อ่านระบบแผลไม่ได้: ${esc(e.message)}</div><button class="btn ghost full" onclick="$('modal').classList.remove('show')">ปิด</button>`; }
+}
+function startDevice(did){
+  const t=S.tubes.find(x=>x.did===did);
+  if(t.ipc_case_id){ return linkDevice(t); }
+  $('sheet').innerHTML=`<h2 style="margin:0">▶ เริ่มเฝ้าระวังการติดเชื้อ</h2>
+    <div style="color:var(--mu);font-size:14px">${esc(t.fullname)} · HN ${esc(t.hn)} · ${TUBE_NAME[t.type]}</div>
+    <div class="kv" style="margin-top:8px"><div>ที่อยู่ (ระบบแผล)</div><div>${esc(t.address||'-')}</div><div>เปลี่ยนสายล่าสุด</div><div>${thDate(t.last_change||t.start_date)}</div><div>ครบเปลี่ยน</div><div>${thDate(t.next_due)}</div></div>
+    <div class="row3"><div><label>บ้านเลขที่</label><input id="sd_house"></div><div><label>หมู่ <span class="req">*</span></label><input id="sd_moo" inputmode="numeric" value="${esc(mooOf(t.address))}"></div><div><label>ตำบล</label><input id="sd_tambon"></div></div>
+    <div class="row"><div><label>ผู้ดูแลหลัก</label><input id="sd_cg" value="${esc(t.caregiver||'')}"></div><div><label>เบอร์ติดต่อ</label><input id="sd_phone" value="${esc(t.phone||'')}"></div></div>
+    <label>หมายเหตุ</label><textarea id="sd_note"></textarea>
+    <p style="font-size:13px;color:var(--mu)">ไม่นับรวมในตัวชี้วัดการตอบกลับหลังจำหน่าย (เป็นการเฝ้าระวังในชุมชน) · วันเปลี่ยนสายใช้ข้อมูลจากระบบแผลเป็นหลัก</p>
+    <button class="btn full" id="sd_save">สร้างเคสเฝ้าระวัง</button><button class="btn ghost full" style="margin-top:8px" onclick="openDevices()">ย้อนกลับ</button>`;
+  $('sd_save').onclick=async()=>{
+    if(!$('sd_moo').value.trim()) return toast('กรุณาระบุหมู่');
+    $('sd_save').disabled=true;
+    try{ const r=await api('startFromDevice',{did,moo:$('sd_moo').value.trim(),house_no:$('sd_house').value.trim(),tambon:$('sd_tambon').value.trim(),caregiver:$('sd_cg').value.trim(),phone:$('sd_phone').value.trim(),note:$('sd_note').value.trim()});
+      toast('✅ สร้างเคส '+r.case_id+' แล้ว',3500); loadList(); openCase(r.case_id); }
+    catch(e){ toast(e.message,4000); $('sd_save').disabled=false; }
+  };
+}
+async function linkDevice(t){
+  try{ const r=await api('startFromDevice',{did:t.did,moo:mooOf(t.address)||'-'}); toast('🔗 ผูกกับเคส '+r.case_id+' แล้ว'); openDevices(); }
+  catch(e){ toast(e.message,4000); }
+}
+function deviceHtml(c){
+  if(!c.device_id) return '';
+  if(c.device_error) return `<div class="devbox">🔗 เชื่อมกับระบบแผล/อุปกรณ์สาย แต่อ่านข้อมูลไม่ได้: ${esc(c.device_error)}</div>`;
+  const d=c.device; if(!d) return '<div class="devbox">🔗 ไม่พบรายการสายนี้ในระบบแผลแล้ว</div>';
+  const late=d.next_due&&d.next_due<nowTH();
+  return `<div class="devbox"><b>🔗 ข้อมูลจากระบบแผล/อุปกรณ์สาย</b><br>
+    ${TUBE_NAME[d.type]} · เปลี่ยนสายล่าสุด ${thDate(d.last_change||d.start_date)} · ครบเปลี่ยน <b style="color:${late?'var(--r)':'inherit'}">${thDate(d.next_due)}${late?' (เกินกำหนด)':''}</b>
+    ${d.active!=='Y'?`<br><span style="color:var(--r)">สายสิ้นสุดแล้วในระบบแผล (${esc(d.end_reason||'')} ${thDate(d.end_date)}) — พิจารณาปิดเคส</span>`:''}</div>`;
+}
+
 /* ===== DEMO MODE (เมื่อยังไม่ใส่ API_URL) ===== */
 const Demo = (()=>{
   const units=[['PCU','PCU รพ.กุสุมาลย์'],['HKK','รพ.สต.บ้านห้วยกอก'],['BON','รพ.สต.บ้านบอน'],['SPN','รพ.สต.บ้านแสนพัน'],['PPS','รพ.สต.บ้านโพธิไพศาล'],['NPM','รพ.สต.บ้านนาเพียงใหม่'],['NBS','รพ.สต.บ้านหนองบัวสร้าง']].map(([code,name])=>({code,name}));
@@ -990,7 +1052,7 @@ const Demo = (()=>{
       const id='IPC2570-'+String(d.length+1).padStart(4,'0'); d.push({...data,types:data.types.join(','),case_id:id,reg_by:me().name,first_visit_date:''}); localStorage.setItem('ipc_demo',JSON.stringify(d)); return {case_id:id}; },
     listCases({filter}){ let l=load(); if(me().role==='UNIT') l=l.filter(c=>c.unit_code===me().unit_code); else if(filter.unit_code) l=l.filter(c=>c.unit_code===filter.unit_code);
       const h=J('ipc_demo_h','[]'); return l.map(status).map(c=>{ const v=h.filter(x=>x.case_id===c.case_id).pop(); return v?{...c,vhv_color:v.color,vhv_date:v.check_date}:c; }).sort((a,b)=>a.state_rank-b.state_rank); },
-    getCase({case_id}){ return {...status(load().find(c=>c.case_id===case_id)),visits:J('ipc_demo_v','[]').filter(v=>v.case_id===case_id),vhv:J('ipc_demo_h','[]').filter(v=>v.case_id===case_id).reverse()}; },
+    getCase({case_id}){ const c=load().find(c=>c.case_id===case_id); return {...status(c),device:c.device_id?this.deviceList().find(t=>t.did===c.device_id)||null:undefined,visits:J('ipc_demo_v','[]').filter(v=>v.case_id===case_id),vhv:J('ipc_demo_h','[]').filter(v=>v.case_id===case_id).reverse()}; },
     saveVisit({case_id,visit}){ const d=load(), c=d.find(x=>x.case_id===case_id), vs=JSON.parse(localStorage.getItem('ipc_demo_v')||'[]'), vid='V'+Date.now();
       let pid=''; if(visit.photo){ pid='P'+Date.now(); try{ localStorage.setItem('ipc_demo_p_'+pid,visit.photo); }catch(e){ pid=''; } }
       visit.items.forEach(it=>vs.push({visit_id:vid,case_id,visit_date:visit.visit_date,vitals:visit.vitals,type:it.type,form:it.form,result:it.result,referred:visit.referred,note:visit.note,next_visit:visit.next_visit,photo_id:pid,visitor:me().name}));
@@ -998,6 +1060,14 @@ const Demo = (()=>{
       const bad=visit.items.filter(i=>i.result!=='ไม่ติดเชื้อ'); c.last_result=bad.length?bad.map(i=>i.result+': '+TYPE_LABEL[i.type]).join(', '):'ไม่ติดเชื้อ';
       if(visit.close) c.status='CLOSED';
       localStorage.setItem('ipc_demo',JSON.stringify(d)); localStorage.setItem('ipc_demo_v',JSON.stringify(vs)); return {visit_id:vid}; },
+    deviceList(){ const cs=load(); return [
+        {did:'D1',type:'FOLEY',active:'Y',start_date:ago(40),last_change:ago(20),cycle:28,next_due:ago(-8),hn:'650123',fullname:'นายสมชาย ใจดี',age:'72',address:'12 ม.3 ต.นาเพียง',unit_code:'NPM'},
+        {did:'D2',type:'CYSTO',active:'Y',start_date:ago(90),last_change:ago(30),cycle:28,next_due:ago(2),hn:'610999',fullname:'นายบัวลอย สายทอง',age:'80',address:'45 หมู่ 3 ต.นาเพียง',unit_code:'NPM',caregiver:'ลูกสาว'}
+      ].filter(t=>me().role!=='UNIT'||t.unit_code===me().unit_code).map(t=>{ const c=cs.find(x=>x.hn===t.hn&&x.status!=='CLOSED'&&x.types.includes('FOLEY')); return {...t,ipc_case_id:c?c.case_id:'',ipc_state:c?status(c).state_label:'',ipc_result:c?c.last_result||'':'',ipc_linked:c&&c.device_id===t.did?'Y':''}; }); },
+    startFromDevice({did,moo,house_no,caregiver,phone,note}){ const t=this.deviceList().find(x=>x.did===did), d=load();
+      const ex=d.find(c=>c.hn===t.hn&&c.status!=='CLOSED'&&c.types.includes('FOLEY')); if(ex){ ex.device_id=did; localStorage.setItem('ipc_demo',JSON.stringify(d)); return {case_id:ex.case_id,linked:true}; }
+      const id='IPC2570-'+String(d.length+1).padStart(4,'0'); d.push({case_id:id,hn:t.hn,fullname:t.fullname,prefix:'',age:t.age,moo,house_no,tambon:'',unit_code:t.unit_code,dx:'Cystostomy',dc_date:today(),types:'FOLEY',details:{cath_kind:t.type==='CYSTO'?'Cystostomy':"Foley's cath",cath_date:t.last_change,cath_due:t.next_due},ward:'ทะเบียนแผล/อุปกรณ์สาย',reg_by:me().name,caregiver,phone,note,first_visit_date:'',source:'DEVICE',device_id:did});
+      localStorage.setItem('ipc_demo',JSON.stringify(d)); return {case_id:id,linked:false}; },
     getPhoto({photo_id}){ return localStorage.getItem('ipc_demo_p_'+photo_id)||''; },
     vhvCases(){ const h=J('ipc_demo_h','[]'); return load().filter(c=>c.unit_code===me().unit_code&&c.moo===me().moo&&c.status!=='CLOSED'&&days(c.dc_date,today())<=30)
       .map(c=>{ const l=h.filter(x=>x.case_id===c.case_id).pop()||{}; return {...c,days:days(c.dc_date,today()),last_color:l.color||'',last_date:l.check_date||''}; }); },
@@ -1017,7 +1087,7 @@ const Demo = (()=>{
 
 /* ===== INIT ===== */
 $('btnLogin').onclick=login; $('pin').onkeydown=e=>{ if(e.key==='Enter') login(); };
-$('btnOut').onclick=logout; $('btnSave').onclick=saveCase; $('btnReload').onclick=loadList; $('fUnit').onchange=loadList;
+$('btnOut').onclick=logout; $('btnSave').onclick=saveCase; $('btnReload').onclick=loadList; $('btnTubes').onclick=openDevices; $('fUnit').onchange=loadList;
 $('modal').onclick=e=>{ if(e.target.id==='modal') $('modal').classList.remove('show'); };
 if(!API_URL) $('demoBar').classList.remove('hidden');
 const saved=sessionStorage.getItem('ipc_s');
