@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบเฝ้าระวังการติดเชื้อในชุมชน คปสอ.กุสุมาลย์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#0f766e;--pri2:#ccfbf1;--bg:#f1f5f9;--card:#fff;--tx:#1e293b;--mu:#64748b;--bd:#e2e8f0;
+--g:#16a34a;--y:#ca8a04;--o:#ea580c;--r:#dc2626;--b:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--tx);font-size:16px}
+header{background:var(--pri);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;font-weight:700}
+header small{opacity:.85;font-size:13px}
+main{max-width:860px;margin:0 auto;padding:14px}
+.card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:10px;border:1px solid var(--bd);background:#fff;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;color:var(--mu)}
+.tab.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+label .req{color:var(--r)}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:60px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:560px){.row,.row3{grid-template-columns:1fr}}
+h2{font-size:16px;margin:4px 0 6px;color:var(--pri)}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:6px}
+.chk{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;font-weight:400;margin:0}
+.chk input{width:auto}
+.chk.on{background:var(--pri2);border-color:var(--pri)}
+.sub{background:#f8fafc;border:1px dashed var(--bd);border-radius:10px;padding:4px 12px 12px;margin-top:10px}
+.btn{padding:12px 18px;border:0;border-radius:10px;background:var(--pri);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn.full{width:100%;margin-top:16px}
+.btn.ghost{background:#fff;color:var(--pri);border:1px solid var(--pri)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:6px 12px;border-radius:20px;border:1px solid var(--bd);background:#fff;font-size:14px;cursor:pointer}
+.chip.on{outline:2px solid var(--tx)}
+.case{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:10px;border:1px solid var(--bd);margin-bottom:8px;background:#fff;cursor:pointer;border-left-width:6px}
+.case b{font-size:15px}
+.case .meta{font-size:13px;color:var(--mu)}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.s-DUE{border-left-color:var(--y)} .b-DUE{background:var(--y)}
+.s-OVERDUE{border-left-color:var(--o)} .b-OVERDUE{background:var(--o)}
+.s-WAIT{border-left-color:var(--b)} .b-WAIT{background:var(--b)}
+.s-NORESP{border-left-color:var(--r)} .b-NORESP{background:var(--r)}
+.s-LATE{border-left-color:#a16207} .b-LATE{background:#a16207}
+.s-ONTIME{border-left-color:var(--g)} .b-ONTIME{background:var(--g)}
+.tag{display:inline-block;background:var(--pri2);color:var(--pri);border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 2px 0 0}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modal.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:14px}
+.kv div:nth-child(odd){color:var(--mu)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:20;max-width:90%}
+.empty{text-align:center;color:var(--mu);padding:30px}
+.login{max-width:360px;margin:60px auto;text-align:center}
+.login input{text-align:center;font-size:24px;letter-spacing:6px}
+.demo{background:#fef3c7;color:#92400e;padding:8px 12px;border-radius:8px;font-size:13px;margin-bottom:12px}
+.hidden{display:none!important}
+.tabs{flex-wrap:wrap}.tab{min-width:120px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.tile{border:1px solid var(--bd);border-radius:10px;padding:12px;background:#fff}
+.tn{font-size:28px;font-weight:700}.tl{font-size:14px;font-weight:600}.ts{font-size:12px;color:var(--mu)}
+.tile.ok .tn{color:var(--g)}.tile.mid .tn{color:var(--y)}.tile.bad .tn{color:var(--r)}
+h3{font-size:15px;margin:18px 0 6px}
+.tw{overflow-x:auto}.tb{border-collapse:collapse;width:100%;font-size:14px}
+.tb th,.tb td{border:1px solid var(--bd);padding:6px;text-align:center;white-space:nowrap}.tb th{background:#f8fafc}
+.tb .l{text-align:left}.tb td.ok{background:#dcfce7}.tb td.mid{background:#fef9c3}.tb td.bad{background:#fee2e2}
+.note{font-size:12px;color:var(--mu)}
+.big{display:block;margin:8px 0}.big input{display:none}
+.big span{display:block;padding:14px;border:2px solid var(--bd);border-radius:12px;font-size:17px;cursor:pointer;background:#fff}
+.big input:checked+span{border-color:var(--r);background:#fee2e2;font-weight:700}
+.big.yel input:checked+span{border-color:var(--y);background:#fef9c3}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}#print{display:block;font-family:'Sarabun',sans-serif;color:#000}
+ #print h1{font-size:15px;text-align:center;margin:0 0 4px}#print h2{font-size:14px;text-align:center;margin:0 0 6px;color:#000}
+ #print p{font-size:12px;margin:4px 0}.pt{border-collapse:collapse;width:100%;font-size:11px}
+ .pt th,.pt td{border:1px solid #000;padding:3px 4px;text-align:center}.pt .l{text-align:left}
+ .p16{font-size:13px}.p16 td:first-child{text-align:left}.p16 td{padding:5px 8px}.p16 .ind{padding-left:28px}
+ .sig{margin-top:24px;font-size:13px}}
+.seg{display:flex;gap:6px}.seg label{flex:1;margin:0;font-weight:400}.seg input{display:none}
+.seg span{display:block;text-align:center;padding:8px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;background:#fff}
+.seg input:checked+span{background:var(--pri);color:#fff;border-color:var(--pri)}
+.seg3 input[value="ติดเชื้อ"]:checked+span{background:var(--r);border-color:var(--r)}
+.seg3 input[value="สงสัยติดเชื้อ"]:checked+span{background:var(--o);border-color:var(--o)}
+.seg input[value="มี"]:checked+span{background:var(--o);border-color:var(--o)}
+.flag{margin-top:10px;padding:8px 10px;background:#fff7ed;color:#9a3412;border-radius:8px;font-weight:600}
+.visit{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:8px}
+summary{cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🛡️ เฝ้าระวังการติดเชื้อในชุมชน</h1><small id="who">คปสอ.กุสุมาลย์</small></div>
+  <button class="btn ghost hidden" id="btnOut" style="padding:6px 12px;background:transparent;color:#fff;border-color:#fff">ออก</button>
+</header>
+
+<main>
+  <div id="demoBar" class="demo hidden">โหมดทดลอง (ยังไม่เชื่อม Apps Script) — ข้อมูลเก็บในเครื่องนี้เท่านั้น · PIN ทดสอบ: 900003 = ตึกผู้ป่วยใน, 900004 = รพ.สต.นาเพียงใหม่, 900005 = อสม.หมู่ 3, 900002 = ICN, 900001 = PM</div>
+
+  <!-- LOGIN -->
+  <section id="vLogin" class="card login">
+    <h2>เข้าสู่ระบบ</h2>
+    <p style="color:var(--mu);font-size:14px">กรอก PIN 6 หลัก</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+    <button class="btn full" id="btnLogin">เข้าสู่ระบบ</button>
+  </section>
+
+  <section id="vApp" class="hidden">
+    <div class="tabs" id="tabs"></div>
+
+    <!-- REGISTER -->
+    <section id="vReg" class="card hidden">
+      <h2>ลงทะเบียนผู้ป่วยเฝ้าระวังการติดเชื้อหลังจำหน่าย</h2>
+      <div class="row">
+        <div><label>HN <span class="req">*</span></label><input id="f_hn" inputmode="numeric"></div>
+        <div><label>AN</label><input id="f_an"></div>
+      </div>
+      <div class="row3">
+        <div><label>คำนำหน้า</label><select id="f_prefix"><option></option><option>นาย</option><option>นาง</option><option>นางสาว</option><option>ด.ช.</option><option>ด.ญ.</option><option>ทารก</option></select></div>
+        <div style="grid-column:span 2"><label>ชื่อ-สกุล <span class="req">*</span></label><input id="f_fullname"></div>
+      </div>
+      <div class="row3">
+        <div><label>เพศ</label><select id="f_sex"><option></option><option>ชาย</option><option>หญิง</option></select></div>
+        <div><label>อายุ</label><input id="f_age" placeholder="เช่น 65 ปี / 3 วัน"></div>
+        <div><label>เบอร์ผู้ติดต่อ</label><input id="f_phone" inputmode="tel"></div>
+      </div>
+      <label>ชื่อผู้ดูแลหลัก (Caregiver)</label><input id="f_caregiver">
+      <div class="row3">
+        <div><label>บ้านเลขที่</label><input id="f_house_no"></div>
+        <div><label>หมู่ <span class="req">*</span></label><input id="f_moo" inputmode="numeric"></div>
+        <div><label>ตำบล</label><input id="f_tambon"></div>
+      </div>
+      <label>รพ.สต. ที่รับผิดชอบ <span class="req">*</span></label>
+      <select id="f_unit_code"></select>
+      <div class="row">
+        <div><label>ตึก/หอผู้ป่วย</label><input id="f_ward" list="wards"><datalist id="wards"><option>ตึกผู้ป่วยในชาย</option><option>ตึกผู้ป่วยในหญิง</option><option>ตึกผู้ป่วยในเด็ก</option><option>ห้องคลอด/หลังคลอด</option></datalist></div>
+        <div><label>การวินิจฉัยโรค <span class="req">*</span></label><input id="f_dx"></div>
+      </div>
+      <div class="row">
+        <div><label>วันที่รับไว้</label><input id="f_admit_date" type="date"></div>
+        <div><label>วันจำหน่าย <span class="req">*</span></label><input id="f_dc_date" type="date"></div>
+      </div>
+
+      <label>ประเภทการเฝ้าระวัง <span class="req">*</span> <span style="font-weight:400;color:var(--mu)">(เลือกได้หลายข้อ)</span></label>
+      <div class="types" id="typeBox"></div>
+
+      <div id="subBox"></div>
+
+      <label>ข้อมูลส่งต่อ / สิ่งที่ขอให้ รพ.สต. ติดตาม</label>
+      <textarea id="f_note"></textarea>
+
+      <button class="btn full" id="btnSave">บันทึกและส่งต่อ รพ.สต.</button>
+    </section>
+
+    <!-- LIST -->
+    <section id="vList" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2 id="listTitle">รายการเคส</h2>
+        <div style="display:flex;gap:8px">
+          <select id="fUnit" style="width:auto"></select>
+          <button class="btn ghost" id="btnReload" style="padding:8px 12px">↻</button>
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="list"></div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="vDash" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h2>📊 Dashboard เฝ้าระวังการติดเชื้อ</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="dFy" style="width:auto"></select><select id="dUnit" style="width:auto"></select></div>
+      </div>
+      <div id="dashBody"></div>
+      <div class="sub" style="margin-top:16px">
+        <label style="color:var(--pri)">🖨️ พิมพ์รายงาน</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px">
+          <span style="font-size:14px">เดือน</span><select id="dMonth" style="width:auto"></select>
+          <button class="btn ghost" id="pDistrict" style="padding:8px 12px">สรุปรวมอำเภอ (รายเดือน)</button>
+          <button class="btn ghost" id="pUnitYear" style="padding:8px 12px">แบบสรุป Post DC รายหน่วย (ทั้งปี)</button>
+          <button class="btn ghost" id="pUnit16" style="padding:8px 12px">แบบสรุป 16 ข้อ รายหน่วย (รายเดือน)</button>
+        </div>
+        <div style="font-size:13px;color:var(--mu);margin-top:6px">รายงานรายหน่วยต้องเลือกหน่วยบริการด้านบนก่อน</div>
+      </div>
+    </section>
+
+    <!-- ทะเบียนใน รพ.สต. -->
+    <section id="vIU" class="hidden">
+      <div class="card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <b>เดือน</b><input type="month" id="iuMonth" style="width:auto"><select id="iuUnit" style="width:auto"></select>
+        <div class="tabs" style="margin:0;flex:1;min-width:260px"><button class="tab on" data-iut="A">💉 ทะเบียนหัตถการ</button><button class="tab" data-iut="B">🧤 บุคลากรสัมผัสเชื้อ</button></div>
+      </div>
+      <div id="iuA">
+        <details class="card" open><summary><b>➕ บันทึกผู้รับบริการหัตถการ</b></summary>
+          <div class="row"><div><label>วันที่ <span class="req">*</span></label><input type="date" id="iu_svc_date"></div>
+            <div><label>หัตถการ <span class="req">*</span></label><select id="iu_procedure"></select></div></div>
+          <div id="iu_proc_other_w" class="hidden"><label>ระบุหัตถการ</label><input id="iu_proc_other"></div>
+          <div class="row3"><div style="grid-column:span 2"><label>ชื่อ-สกุล <span class="req">*</span></label><input id="iu_fullname"></div><div><label>อายุ</label><input id="iu_age"></div></div>
+          <div class="row"><div><label>หมู่</label><input id="iu_moo" inputmode="numeric"></div><div><label>วินิจฉัยโรค</label><input id="iu_dx"></div></div>
+          <label>A : ประเมินอาการ</label><textarea id="iu_assess"></textarea>
+          <label>I : กิจกรรมการพยาบาล</label><textarea id="iu_intervention"></textarea>
+          <label>E : ประเมินผล</label><textarea id="iu_evaluation"></textarea>
+          <label>ผลการเฝ้าระวัง</label><select id="iu_result"><option>รอประเมิน</option><option>ไม่ติดเชื้อ</option><option>ติดเชื้อ</option></select>
+          <button class="btn full" id="iuSave">บันทึก</button>
+        </details>
+        <div class="card"><h2>รายการในเดือน</h2><div id="iuList"></div></div>
+      </div>
+      <div id="iuB" class="hidden">
+        <details class="card" open><summary><b>➕ บันทึกบุคลากรสัมผัสเชื้อขณะปฏิบัติงาน</b></summary>
+          <div class="row"><div><label>วันที่ <span class="req">*</span></label><input type="date" id="ex_ex_date"></div><div><label>ชื่อบุคลากร <span class="req">*</span></label><input id="ex_staff_name"></div></div>
+          <label>ประเภทการสัมผัส <span class="req">*</span></label><select id="ex_ex_type"><option></option><option>ถูกเข็ม/ของมีคมทิ่มตำ</option><option>สัมผัสเลือด/สารคัดหลั่ง (ผิวหนัง/เยื่อบุ)</option></select>
+          <label>รายละเอียดเหตุการณ์</label><textarea id="ex_detail"></textarea>
+          <label>การดูแลที่ได้รับ</label><div id="ex_care"></div>
+          <label>ผลการติดเชื้อ</label><select id="ex_infected"><option>รอผล</option><option>ไม่ติดเชื้อ</option><option>ติดเชื้อ</option></select>
+          <button class="btn full" id="exSave">บันทึกและแจ้ง ICN</button>
+        </details>
+        <div class="card"><h2>รายการในเดือน</h2><div id="exList"></div></div>
+      </div>
+    </section>
+
+    <!-- อสม. -->
+    <section id="vVhv" class="card hidden">
+      <h2>👥 ผู้ป่วยที่ต้องเฝ้าระวังในหมู่บ้าน</h2>
+      <p style="font-size:14px;color:var(--mu);margin-top:0">แตะชื่อผู้ป่วยเพื่อรายงานอาการ ควรรายงานอย่างน้อยสัปดาห์ละ 2 ครั้ง ภายใน 30 วันหลังออกจากโรงพยาบาล</p>
+      <div id="vhvList"></div>
+      <button class="btn ghost full" onclick="loadVhv()">↻ โหลดใหม่</button>
+    </section>
+  </section>
+</main>
+<div id="print"></div>
+<style id="pageStyle"></style>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== ตั้งค่า: วาง URL ของ Apps Script Web App ที่นี่ (เว้นว่าง = โหมดทดลอง) ===== */
+const API_URL = '';
+
+const TYPES = [
+  ['PERI','แผลฝีเย็บ'],['EYE','ตาทารกแรกเกิด'],['UMB','สะดือทารกแรกเกิด'],['SSI','แผลผ่าตัด TR/C/S'],
+  ['FOLEY',"Foley's cath"],['CAPD','CAPD'],['HD','HD'],['PHLEB','Phlebitis'],['TB','TB'],['MDRO','เชื้อดื้อยา']
+];
+const TYPE_LABEL = Object.fromEntries(TYPES);
+const STATES = [
+  ['DUE','ใกล้ครบ/ครบกำหนด'],['OVERDUE','เกิน 7 วัน'],['WAIT','รอเยี่ยม'],
+  ['NORESP','ไม่ตอบกลับ'],['LATE','ล่าช้า'],['ONTIME','ทันเวลา']
+];
+// ฟิลด์เพิ่มเติมตามประเภท
+const SUB = {
+  MDRO:[['organism','ชื่อเชื้อ','select',['MRSA','ESBL','CRE','CRAB','CRPA','VRE','อื่นๆ']],['mdro_site','ตำแหน่ง/สิ่งส่งตรวจที่พบเชื้อ','text'],['mdro_isolation','คำแนะนำการแยกผู้ป่วยที่บ้าน','text']],
+  // ตามแบบฟอร์มส่งต่อผู้ป่วยคาสายสวนปัสสาวะ คปสอ.กุสุมาลย์ — [key, label, type, options, เงื่อนไขแสดง [key, คำที่มี], บังคับ]
+  FOLEY:[
+    ['h_cath','ส่วนที่ 2 ข้อมูลการคาสายสวน','head'],
+    ['cath_kind','ชนิดสาย','select',["Foley's cath",'Cystostomy']],
+    ['indication','ข้อบ่งชี้ในการคาสายสวน','select',['มีการอุดกั้นของท่อปัสสาวะ','ผู้ป่วยไม่สามารถขยับตัวได้เป็นเวลานาน','แผลกดทับรุนแรงบริเวณก้น/อวัยวะเพศ เสี่ยงปนเปื้อนปัสสาวะ','อื่นๆ'],null,1],
+    ['indication_other','ข้อบ่งชี้อื่นๆ (ระบุ)','text',null,['indication','อื่นๆ']],
+    ['cath_date','วันที่ใส่สายสวน','date',null,null,1],
+    ['cath_ward','ใส่ที่ตึก','text'],
+    ['cath_size','ขนาดสาย (Fr.)','number'],
+    ['balloon','น้ำกลั่นในบอลลูน (mL)','number'],
+    ['cath_weeks','ระยะเวลาที่เหมาะสมในการเปลี่ยนสาย','select',['2 สัปดาห์','3 สัปดาห์','4 สัปดาห์','อื่นๆ'],null,1],
+    ['cath_due','กำหนดเปลี่ยนสายครั้งถัดไป (คำนวณให้อัตโนมัติ แก้ไขได้)','date',null,null,1],
+    ['uti_hx','ประวัติติดเชื้อทางเดินปัสสาวะระหว่างนอน รพ.','select',['ไม่มี','มี CA-UTI ใน รพ.'],null,1],
+    ['uti_organism','ผล Urine Culture ล่าสุด (เชื้อ)','text',null,['uti_hx','มี']],
+    ['abx_done','ได้รับยาฆ่าเชื้อครบกำหนดเมื่อวันที่','date',null,['uti_hx','มี']],
+    ['h_dc','ส่วนที่ 3 การประเมินก่อนจำหน่าย','head'],
+    ['urine_color','สีปัสสาวะล่าสุด','text'],
+    ['urine_turbid','ความขุ่น','select',['ใส','ขุ่น','มีตะกอน/เลือดปน']],
+    ['urine_ml','ปริมาณปัสสาวะเฉลี่ย (mL/วัน)','number'],
+    ['cg_skill','ความพร้อมของผู้ดูแล','checks',['ผ่านการสอนและประเมินทักษะการดูแลสายสวนระบบปิดแล้ว','ผ่านการประเมินทักษะทำความสะอาดอวัยวะสืบพันธุ์และการเทปัสสาวะแล้ว','ยังต้องได้รับการกำกับดูแลใกล้ชิดจากพยาบาล รพ.สต.']],
+    ['cg_reason','เหตุผลที่ต้องกำกับดูแลใกล้ชิด','text',null,['cg_skill','กำกับดูแล']],
+    ['h_plan','ส่วนที่ 4 แผนการพยาบาลต่อเนื่อง','head'],
+    ['change_plan','การนัดหมายเปลี่ยนสายสวน','select',['ผู้ป่วยไปเปลี่ยนสายตามนัดที่ รพ.สต.','ขอให้พยาบาล รพ.สต. เยี่ยมบ้านเพื่อเปลี่ยนสาย (ติดเตียง/เดินทางลำบาก)'],null,1],
+    ['wean_plan','แผนการถอดสายสวน / Bladder training (ถ้ามี)','text'],
+    ['sender_phone','เบอร์โทรพยาบาลผู้ส่งต่อ (IPD)','tel']
+  ],
+  CAPD:[['capd_on','วันที่ On CAPD','date'],['capd_place','สถานที่ใส่สาย','text']],
+  HD:[['hd_access','ชนิดเส้นฟอกเลือด','select',['AVF','AVG','Perm cath','DLC']],['hd_place','สถานที่ฟอกเลือด','text']],
+  SSI:[['op_name','ชนิดการผ่าตัด/แผล','text'],['op_date','วันที่ผ่าตัด','date'],['stitch_off','นัดตัดไหม','date']],
+  PERI:[['birth_date','วันคลอด','date'],['peri_type','ชนิดแผลฝีเย็บ','select',['RML/LML Episiotomy','Tear (suture)','Tear (no suture)']]],
+  EYE:[['birth_date','วันคลอด','date']],
+  UMB:[['birth_date','วันคลอด','date']],
+  PHLEB:[['iv_off','วัน-เวลาที่ Off IV','datetime-local'],['iv_site','ตำแหน่งที่ให้สารน้ำ','text']],
+  TB:[['tb_type','ประเภท','select',['Pulmonary TB','Extra-pulmonary TB']],['tb_start','วันเริ่มยา','date']]
+};
+
+let S = { token:null, user:null, units:[], tab:null, cases:[], state:'' };
+const $ = id => document.getElementById(id);
+const toast = (m,ms=2600) => { const t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',ms); };
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const thDate = s => { if(!s) return '-'; const m=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; const p=s.slice(0,10).split('-').map(Number); return p[2]+' '+m[p[1]-1]+' '+(p[0]+543); };
+const unitName = c => (S.units.find(u=>u.code===c)||{}).name || c;
+
+/* ===== API ===== */
+async function api(action, payload={}) {
+  if (!API_URL) return Demo[action]({...payload, token:S.token});
+  const r = await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:S.token,...payload})});
+  const j = await r.json();
+  if (!j.ok) { if (j.error==='SESSION_EXPIRED'){ logout(); throw new Error('หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่'); } throw new Error(j.error); }
+  return j.data;
+}
+
+/* ===== LOGIN ===== */
+async function login(){
+  const pin=$('pin').value.trim(); if(pin.length<4) return toast('กรุณากรอก PIN');
+  $('btnLogin').disabled=true;
+  try{
+    const d=await api('login',{pin});
+    S.token=d.token; S.user=d.user; S.units=d.units;
+    sessionStorage.setItem('ipc_s',JSON.stringify({token:S.token,user:S.user,units:S.units}));
+    start();
+  }catch(e){ toast(e.message); } finally{ $('btnLogin').disabled=false; }
+}
+function logout(){ sessionStorage.removeItem('ipc_s'); location.reload(); }
+
+function start(){
+  $('vLogin').classList.add('hidden'); $('vApp').classList.remove('hidden'); $('btnOut').classList.remove('hidden');
+  const u=S.user;
+  $('who').textContent = u.name + (u.role==='UNIT' ? ' · '+unitName(u.unit_code) : u.ward ? ' · '+u.ward : '');
+  if(u.role==='VHV'){ $('who').textContent=u.name; $('tabs').classList.add('hidden'); go('vhv'); return; }
+  const tabs = u.role==='UNIT' ? [['list','📥 กล่องรับเคส'],['iu','🏥 ทะเบียนใน รพ.สต.'],['dash','📊 Dashboard']]
+    : u.role==='PM' ? [['reg','➕ ลงทะเบียน'],['list','📋 รายการเคส'],['iu','🏥 ทะเบียนใน รพ.สต.'],['dash','📊 Dashboard']]
+    : [['reg','➕ ลงทะเบียนเคส'],['list','📋 รายการเคส'],['dash','📊 Dashboard']];
+  $('tabs').innerHTML = tabs.map(t=>`<button class="tab" data-t="${t[0]}">${t[1]}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.t));
+  $('f_unit_code').innerHTML='<option value="">-- เลือก รพ.สต. --</option>'+S.units.map(x=>`<option value="${x.code}">${esc(x.name)}</option>`).join('');
+  $('fUnit').innerHTML='<option value="">ทุกหน่วยบริการ</option>'+S.units.map(x=>`<option value="${x.code}">${esc(x.name)}</option>`).join('');
+  $('fUnit').classList.toggle('hidden',u.role==='UNIT');
+  $('listTitle').textContent = u.role==='UNIT' ? 'เคสที่ต้องเยี่ยม' : 'รายการเคสและการตอบกลับ';
+  if (u.ward) $('f_ward').value=u.ward;
+  buildTypes(); initDash(); initIU();
+  go(tabs[0][0]);
+}
+
+function go(t){
+  S.tab=t;
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  [['vReg','reg'],['vList','list'],['vDash','dash'],['vIU','iu'],['vVhv','vhv']].forEach(([id,k])=>$(id).classList.toggle('hidden',t!==k));
+  if(t==='list') loadList(); if(t==='dash') loadDash(); if(t==='iu') loadIU(); if(t==='vhv') loadVhv();
+}
+
+/* ===== REGISTER FORM ===== */
+function buildTypes(){
+  $('typeBox').innerHTML = TYPES.map(([k,v])=>`<label class="chk"><input type="checkbox" value="${k}"> ${v}</label>`).join('');
+  $('typeBox').querySelectorAll('input').forEach(i=>i.onchange=()=>{ i.parentElement.classList.toggle('on',i.checked); buildSub(); });
+}
+function selTypes(){ return [...$('typeBox').querySelectorAll('input:checked')].map(i=>i.value); }
+const SUB_ALL = Object.values(SUB).flat();
+function buildSub(){
+  const keep = collectDetails(true);
+  const seen = new Set();
+  $('subBox').innerHTML = selTypes().filter(t=>SUB[t]).map(t=>{
+    const fs = SUB[t].filter(f=>!seen.has(f[0])); fs.forEach(f=>seen.add(f[0]));
+    if(!fs.length) return '';
+    return `<div class="sub"><label style="color:var(--pri)">ข้อมูลเพิ่มเติม: ${TYPE_LABEL[t]}</label>`+fs.map(([k,l,typ,opts,cond,req])=>{
+      if(typ==='head') return `<div style="margin-top:14px;padding-top:8px;border-top:1px solid var(--bd);font-weight:700;color:var(--tx)">${l}</div>`;
+      const v=esc(keep[k]||'');
+      let inp;
+      if(typ==='select') inp=`<select data-k="${k}"><option></option>${opts.map(o=>`<option ${keep[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;
+      else if(typ==='checks') inp=`<div data-k="${k}" data-checks="1">${opts.map(o=>`<label class="chk" style="margin-top:6px"><input type="checkbox" value="${esc(o)}" ${(keep[k]||'').split(' | ').includes(o)?'checked':''}> ${o}</label>`).join('')}</div>`;
+      else inp=`<input data-k="${k}" type="${typ}" value="${v}" ${typ==='number'?'inputmode="decimal"':''}>`;
+      return `<div data-w="${k}" ${cond?`data-if="${cond[0]}" data-has="${esc(cond[1])}"`:''}><label style="font-weight:400">${l}${req?' <span class="req">*</span>':''}</label>${inp}</div>`;
+    }).join('')+'</div>';
+  }).join('');
+  $('subBox').querySelectorAll('input,select').forEach(e=>e.addEventListener('change',onSubChange));
+  applyConds();
+}
+function fieldVal(k){
+  const e=$('subBox').querySelector(`[data-k="${k}"]`); if(!e) return '';
+  if(e.dataset.checks) return [...e.querySelectorAll('input:checked')].map(i=>i.value).join(' | ');
+  return e.value;
+}
+function applyConds(){
+  $('subBox').querySelectorAll('[data-if]').forEach(w=>w.classList.toggle('hidden',!fieldVal(w.dataset.if).includes(w.dataset.has)));
+}
+function onSubChange(ev){
+  const k=ev.target.closest('[data-k]')?.dataset.k;
+  // คำนวณวันเปลี่ยนสายครั้งถัดไป = วันใส่สาย + ระยะเวลา
+  if(k==='cath_date'||k==='cath_weeks'){
+    const d=fieldVal('cath_date'), w=parseInt(fieldVal('cath_weeks'));
+    if(d&&w){ const due=new Date(Date.parse(d)+w*7*864e5).toISOString().slice(0,10); $('subBox').querySelector('[data-k="cath_due"]').value=due; }
+  }
+  if(ev.target.closest('[data-checks]')) ev.target.parentElement.classList.toggle('on',ev.target.checked);
+  applyConds();
+}
+function collectDetails(all){
+  const o={};
+  $('subBox').querySelectorAll('[data-k]').forEach(e=>{
+    const w=e.closest('[data-w]'); if(!all && w && w.classList.contains('hidden')) return;
+    const v=fieldVal(e.dataset.k); if(v) o[e.dataset.k]=v;
+  });
+  return o;
+}
+function missingSub(){
+  const d=collectDetails(), miss=[];
+  selTypes().forEach(t=>(SUB[t]||[]).forEach(f=>{ if(f[5] && !d[f[0]]) miss.push(f[1].replace(/\s*\(.*\)$/,'')); }));
+  return [...new Set(miss)];
+}
+
+async function saveCase(){
+  const F=['hn','an','prefix','fullname','sex','age','phone','caregiver','house_no','moo','tambon','unit_code','ward','dx','admit_date','dc_date','note'];
+  const data={}; F.forEach(k=>data[k]=$('f_'+k).value.trim());
+  data.types=selTypes(); data.details=collectDetails();
+  const miss=[['hn','HN'],['fullname','ชื่อ-สกุล'],['moo','หมู่'],['unit_code','รพ.สต.'],['dx','การวินิจฉัย'],['dc_date','วันจำหน่าย']].filter(x=>!data[x[0]]).map(x=>x[1]);
+  if(!data.types.length) miss.push('ประเภทการเฝ้าระวัง');
+  miss.push(...missingSub());
+  if(miss.length) return toast('กรุณากรอก: '+miss.join(', '),4000);
+  if(data.types.includes('MDRO') && !data.details.organism) return toast('กรุณาระบุชื่อเชื้อดื้อยา');
+  $('btnSave').disabled=true;
+  try{
+    const r=await api('registerCase',{data});
+    toast('✅ บันทึกแล้ว เลขเคส '+r.case_id+' · ส่งแจ้งเตือน รพ.สต. แล้ว',4000);
+    F.forEach(k=>{ if(k!=='ward') $('f_'+k).value=''; });
+    buildTypes(); $('subBox').innerHTML='';
+    window.scrollTo(0,0);
+  }catch(e){ toast(e.message,4000); } finally{ $('btnSave').disabled=false; }
+}
+
+/* ===== LIST ===== */
+async function loadList(){
+  $('list').innerHTML='<div class="empty">กำลังโหลด...</div>';
+  try{
+    S.cases = await api('listCases',{filter:{unit_code:$('fUnit').value,days:120}});
+    renderList();
+  }catch(e){ $('list').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+function renderList(){
+  const cnt={}; S.cases.forEach(c=>cnt[c.state]=(cnt[c.state]||0)+1);
+  const answered=S.cases.filter(c=>['ONTIME','LATE'].includes(c.state)).length;
+  const closed=S.cases.filter(c=>!['WAIT','DUE'].includes(c.state)).length; // พ้นกำหนด 7 วันแล้ว หรือเยี่ยมแล้ว
+  const rate = closed ? Math.round(S.cases.filter(c=>c.state==='ONTIME').length*100/closed) : null;
+  $('chips').innerHTML = `<span class="chip ${S.state===''?'on':''}" data-s="">ทั้งหมด ${S.cases.length}</span>`+
+    STATES.filter(s=>cnt[s[0]]).map(([k,l])=>`<span class="chip ${S.state===k?'on':''}" data-s="${k}"><span class="badge b-${k}">${cnt[k]}</span> ${l}</span>`).join('')+
+    (rate!==null?`<span class="chip" style="cursor:default">ตอบกลับทันเวลา <b>${rate}%</b> (${answered} ตอบกลับแล้ว)</span>`:'');
+  $('chips').querySelectorAll('[data-s]').forEach(c=>c.onclick=()=>{ S.state=c.dataset.s; renderList(); });
+  const rows=S.cases.filter(c=>!S.state||c.state===S.state);
+  $('list').innerHTML = rows.length ? rows.map(c=>`
+    <div class="case s-${c.state}" data-id="${c.case_id}">
+      <div style="flex:1">
+        <b>${esc(c.prefix)}${esc(c.fullname)}</b> <span class="meta">HN ${esc(c.hn)} · ${esc(c.age)}</span><br>
+        <span class="meta">ม.${esc(c.moo)} ${esc(c.tambon)} · ${S.user.role!=='UNIT'?esc(unitName(c.unit_code))+' · ':''}จำหน่าย ${thDate(c.dc_date)} (${c.days_since_dc} วัน)</span><br>
+        ${c.types.split(',').map(t=>`<span class="tag">${TYPE_LABEL[t]}</span>`).join('')}
+      </div>
+      <div style="text-align:right"><span class="badge b-${c.state}">${esc(c.state_label)}</span>
+        ${c.last_result?`<div style="margin-top:4px"><span class="badge b-${c.last_result==='ไม่ติดเชื้อ'?'ONTIME':'NORESP'}">${c.last_result==='ไม่ติดเชื้อ'?'ไม่ติดเชื้อ':'⚠ '+esc(c.last_result.split(':')[0])}</span></div>`:''}
+        ${c.vhv_color&&c.vhv_color!=='GREEN'?`<div style="margin-top:4px"><span class="badge b-${COLOR[c.vhv_color][2]}">${COLOR[c.vhv_color][0]} อสม.แจ้ง ${thDate(c.vhv_date).replace(/ \d{4}$/,'')}</span></div>`:''}
+        ${c.status==='CLOSED'?'<div style="margin-top:4px;font-size:12px;color:var(--mu)">ปิดเคสแล้ว</div>':''}</div>
+    </div>`).join('') : '<div class="empty">ไม่มีเคส</div>';
+  $('list').querySelectorAll('.case').forEach(e=>e.onclick=()=>openCase(e.dataset.id));
+}
+
+async function openCase(id){
+  $('sheet').innerHTML='<div class="empty">กำลังโหลด...</div>'; $('modal').classList.add('show');
+  try{
+    const c=await api('getCase',{case_id:id});
+    const det=Object.entries(c.details||{}).map(([k,v])=>{
+      const lab=SUB_ALL.find(f=>f[0]===k); return `<div>${lab?lab[1].replace(/\s*\(คำนวณ.*\)$/,''):k}</div><div>${/^\d{4}-\d{2}-\d{2}$/.test(v)?thDate(v):esc(v).split(' | ').join('<br>')}</div>`; }).join('');
+    $('sheet').innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+        <div><h2 style="margin:0">${esc(c.prefix)}${esc(c.fullname)}</h2><span class="meta" style="color:var(--mu);font-size:13px">${c.case_id}</span></div>
+        <span class="badge b-${c.state}">${esc(c.state_label)}</span>
+      </div>
+      <div style="margin:8px 0">${c.types.split(',').map(t=>`<span class="tag">${TYPE_LABEL[t]}</span>`).join('')}</div>
+      <div class="kv">
+        <div>HN / AN</div><div>${esc(c.hn)} / ${esc(c.an||'-')}</div>
+        <div>เพศ / อายุ</div><div>${esc(c.sex||'-')} / ${esc(c.age||'-')}</div>
+        <div>ที่อยู่</div><div>${esc(c.house_no)} ม.${esc(c.moo)} ต.${esc(c.tambon||'-')}</div>
+        <div>ผู้ดูแลหลัก</div><div>${esc(c.caregiver||'-')}</div>
+        <div>เบอร์ติดต่อ</div><div>${c.phone?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:'-'}</div>
+        <div>รพ.สต.</div><div>${esc(unitName(c.unit_code))}</div>
+        <div>การวินิจฉัย</div><div>${esc(c.dx)}</div>
+        <div>รับไว้ / จำหน่าย</div><div>${thDate(c.admit_date)} / ${thDate(c.dc_date)}</div>
+        <div>ตึก / ผู้ลงทะเบียน</div><div>${esc(c.ward||'-')} / ${esc(c.reg_by)}</div>
+        ${det}
+        <div>ข้อมูลส่งต่อ</div><div>${esc(c.note||'-')}</div>
+      </div>
+      <h2 style="margin-top:16px">ผลการเยี่ยม</h2>
+      ${visitsHtml(c.visits)}
+      <h2 style="margin-top:16px">รายงานจาก อสม./CG</h2>
+      ${vhvHtml(c.vhv)}
+      <div style="display:flex;gap:8px;margin-top:16px;position:sticky;bottom:0;background:#fff;padding-top:8px">
+        ${canVisit()&&c.status!=='CLOSED'?'<button class="btn" id="btnVisit" style="flex:1">📝 บันทึกผลเยี่ยม</button>':''}
+        <button class="btn ghost" onclick="$('modal').classList.remove('show')" style="${canVisit()&&c.status!=='CLOSED'?'':'flex:1'}">ปิด</button>
+      </div>`;
+    if($('btnVisit')) $('btnVisit').onclick=()=>visitForm(c);
+  }catch(e){ $('sheet').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+
+/* ===== ขั้นที่ 2: แบบบันทึกผลเยี่ยม ===== */
+// [key, label, type, options, ค่าที่ถือว่าผิดปกติ (1 = ตอบ "มี")]
+const VF = {
+  FOLEY:[
+    ['fever','ไข้ > 38 องศาเซลเซียส','yn',null,1],
+    ['urine','ลักษณะปัสสาวะ','checks',['ขุ่น/มีตะกอน','มีหนอง','มีกลิ่นเหม็น','ไหลไม่สะดวก/สายอุดตัน','เหลืองใส ไม่มีตะกอน ไหลสะดวก'],['ขุ่น/มีตะกอน','มีหนอง','มีกลิ่นเหม็น','ไหลไม่สะดวก/สายอุดตัน']],
+    ['pelvic_pain','ปวดท้องน้อย','yn',null,1],
+    ['scrotum','อัณฑะบวมแดง (ผู้ชาย)','yn',null,1],
+    ['fix_site','ตำแหน่งติดสาย','select',['หน้าท้อง','หน้าขา/ต้นขา','ไม่ได้ติดสาย']],
+    ['bag_log','บันทึกวันครบเปลี่ยนถุงรองรับปัสสาวะ','select',['บันทึก','ไม่ได้บันทึก']],
+    ['practice','ผู้ดูแลปฏิบัติได้ถูกต้อง (ติ๊กข้อที่ปฏิบัติ)','checks',['ทำความสะอาดอวัยวะสืบพันธุ์ด้วยสบู่เหลวและน้ำสะอาด','ล้างมือก่อน-หลังสัมผัสสายสวน','สังเกตอาการสงสัยติดเชื้อ','เช็ดปลายท่อปัสสาวะด้วยแอลกอฮอล์ 70%','ถุงปัสสาวะต่ำกว่าเอวและไม่วางกับพื้น','คลึงสาย/ไม่กดทับสายสวน','เปลี่ยนสายตามระยะเวลาที่เหมาะสม']],
+    ['cath_changed','เปลี่ยนสายสวนในการเยี่ยมครั้งนี้','yn']
+  ],
+  CAPD:[
+    ['fever','ไข้','yn',null,1],
+    ['abd_pain','ปวดท้อง กดเจ็บบริเวณท้อง','yn',null,1],
+    ['cloudy','น้ำยาล้างไตขุ่น','yn',null,1],
+    ['exit_red','ผิวหนังรอบท่อบวมแดง','yn',null,1],
+    ['exit_pus','มีหนองหรือน้ำเหลืองไหลซึมรอบท่อ','yn',null,1],
+    ['advice','คำแนะนำที่ให้','checks',['การทานยาลดไข้','การทำแผล/สังเกตอาการผิดปกติ','การล้างมือถูกวิธี','การเช็ดตัวลดไข้','การคัดแยกมูลฝอยติดเชื้อ','การทำความสะอาดพื้น/ห้อง/บ้าน']]
+  ],
+  HD:[
+    ['fever','ไข้/หนาวสั่น','yn',null,1],
+    ['hd_red','บริเวณเส้นฟอกเลือดบวม แดง ร้อน กดเจ็บ','yn',null,1],
+    ['hd_pus','มีหนอง/สิ่งคัดหลั่งบริเวณเส้นฟอกเลือด','yn',null,1],
+    ['thrill','คลำ Thrill / ฟัง Bruit','select',['ปกติ','ผิดปกติ/คลำไม่ได้','ไม่ใช่ AVF/AVG']]
+  ],
+  PERI:[
+    ['fever','ไข้ > 38 องศาเซลเซียส','yn',null,1],
+    ['peri','แผลฝีเย็บแยก ปวด บวม แดง หรือมีหนอง','yn',null,1],
+    ['stitch','ไหมเย็บบวมแดง/อักเสบ (Stitch abscess)','yn',null,1],
+    ['lochia','น้ำคาวปลามีกลิ่นเหม็น','yn',null,1],
+    ['other','อาการผิดปกติอื่นๆ','text']
+  ],
+  EYE:[
+    ['eye','ตาแฉะ แดง มีขี้ตามาก','yn',null,1]
+  ],
+  UMB:[
+    ['umb','สะดือบวม แดง มีหนอง หรือมีกลิ่นเหม็น','yn',null,1],
+    ['umb_dry','ลักษณะสะดือ','select',['แห้งดี','แฉะ/มีเลือดซึม','หลุดแล้ว']],
+    ['jaundice','ตัวเหลือง','yn']
+  ],
+  SSI:[
+    ['fever','ไข้ > 38 องศาเซลเซียส','yn',null,1],
+    ['ssi_red','แผลบวม แดง ร้อน กดเจ็บ','yn',null,1],
+    ['ssi_pus','มีหนอง/สิ่งคัดหลั่งผิดปกติจากแผล','yn',null,1],
+    ['ssi_open','แผลแยก','yn',null,1]
+  ],
+  PHLEB:[
+    ['ph_pain','ปวด/กดเจ็บตำแหน่งที่ให้สารน้ำ','yn',null,1],
+    ['ph_red','บวม แดง','yn',null,1],
+    ['ph_cord','คลำได้เป็นลำแข็งตามแนวหลอดเลือด','yn',null,1],
+    ['ph_pus','มีหนอง','yn',null,1]
+  ],
+  TB:[
+    ['adherence','การกินยา','select',['กินยาครบตามแผน (DOT)','ขาดยา/กินไม่สม่ำเสมอ'],['ขาดยา/กินไม่สม่ำเสมอ']],
+    ['adr','อาการไม่พึงประสงค์จากยา (ผื่น ตาเหลือง คลื่นไส้มาก)','yn',null,1],
+    ['tb_sx','ไอ/ไข้/น้ำหนักลด ไม่ดีขึ้น','yn',null,1],
+    ['contacts','คัดกรองผู้สัมผัสร่วมบ้าน','select',['คัดกรองครบแล้ว','ยังไม่ครบ'],['ยังไม่ครบ']],
+    ['prevent','การป้องกันการแพร่เชื้อ (ติ๊กข้อที่ปฏิบัติ)','checks',['ผู้ป่วยสวมหน้ากากอนามัย','ปิดปากเวลาไอ/บ้วนเสมหะถูกวิธี','บ้านระบายอากาศดี']]
+  ],
+  MDRO:[
+    ['fever','ไข้','yn',null,1],
+    ['site_sign','ตำแหน่งที่พบเชื้อมีอาการติดเชื้อ (หนอง บวมแดง เสมหะ/ปัสสาวะผิดปกติ)','yn',null,1],
+    ['abx','ยาปฏิชีวนะต่อเนื่องที่บ้าน','select',['ไม่มียาต่อเนื่อง','ได้รับยาครบตามแผน','ได้รับยาไม่ครบ'],['ได้รับยาไม่ครบ']],
+    ['family_sx','ผู้ร่วมบ้านมีอาการติดเชื้อ','yn',null,1],
+    ['precaution','การป้องกันการแพร่เชื้อในบ้าน (ติ๊กข้อที่ปฏิบัติ)','checks',['ล้างมือก่อน-หลังดูแลผู้ป่วย','ผู้ดูแลสวมถุงมือเมื่อสัมผัสสารคัดหลั่ง','แยกของใช้ส่วนตัวผู้ป่วย','คัดแยกขยะติดเชื้อ','ทำความสะอาดพื้นผิวที่สัมผัสบ่อย']]
+  ]
+};
+const VF_ALL = Object.values(VF).flat();
+const RESULTS = ['ไม่ติดเชื้อ','สงสัยติดเชื้อ','ติดเชื้อ'];
+const resCls = r => r==='ไม่ติดเชื้อ'?'ONTIME':r==='ติดเชื้อ'?'NORESP':'OVERDUE';
+const canVisit = () => ['UNIT','PM'].includes(S.user.role);
+let VCASE=null, VPHOTO='';
+
+function visitForm(c){
+  VCASE=c; VPHOTO='';
+  const today=new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+  const sec = c.types.split(',').map(t=>`
+    <div class="sub" data-sec="${t}">
+      <label style="color:var(--pri);font-size:15px">${TYPE_LABEL[t]}</label>
+      ${(VF[t]||[]).map(([k,l,typ,opts])=>{
+        const n=t+'__'+k;
+        let inp;
+        if(typ==='yn') inp=`<div class="seg">${['ไม่มี','มี'].map(o=>`<label><input type="radio" name="${n}" value="${o}"><span>${o}</span></label>`).join('')}</div>`;
+        else if(typ==='select') inp=`<select name="${n}"><option></option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`;
+        else if(typ==='checks') inp=opts.map(o=>`<label class="chk" style="margin-top:6px"><input type="checkbox" name="${n}" value="${esc(o)}"> ${o}</label>`).join('');
+        else inp=`<input name="${n}">`;
+        return `<label style="font-weight:400">${l}</label>${inp}`;
+      }).join('')}
+      <div class="flag hidden" data-flag="${t}">⚠️ พบอาการสงสัยติดเชื้อ</div>
+      <label>สรุปผล <span class="req">*</span></label>
+      <div class="seg seg3">${RESULTS.map(r=>`<label><input type="radio" name="${t}__RESULT" value="${r}"><span>${r}</span></label>`).join('')}</div>
+    </div>`).join('');
+  $('sheet').innerHTML=`
+    <h2 style="margin:0">📝 บันทึกผลเยี่ยม</h2>
+    <div style="color:var(--mu);font-size:14px">${esc(c.prefix)}${esc(c.fullname)} · HN ${esc(c.hn)} · จำหน่าย ${thDate(c.dc_date)}</div>
+    <div class="row"><div><label>วันที่เยี่ยม <span class="req">*</span></label><input type="date" id="v_date" value="${today}" max="${today}" min="${c.dc_date}"></div>
+      <div><label>วันนี้เป็นวันที่หลังจำหน่าย</label><input id="v_day" disabled></div></div>
+    <label>สัญญาณชีพ</label>
+    <div class="row3" style="grid-template-columns:repeat(4,1fr)">
+      <input id="v_T" placeholder="T (°C)" inputmode="decimal"><input id="v_P" placeholder="P" inputmode="numeric">
+      <input id="v_R" placeholder="R" inputmode="numeric"><input id="v_BP" placeholder="BP">
+    </div>
+    ${sec}
+    <label>การส่งต่อ <span class="req">*</span></label>
+    <select id="v_ref"><option></option><option>ไม่ส่งต่อ – ดูแลต่อเนื่องที่บ้าน</option><option>ส่งต่อ รพ.กุสุมาลย์</option><option>ส่งต่อ รพ.อื่น</option></select>
+    <label>การพยาบาล / คำแนะนำ / แนวทางดูแล</label><textarea id="v_note"></textarea>
+    <div class="row"><div><label>นัดเยี่ยมครั้งถัดไป</label><input type="date" id="v_next"></div>
+      <div><label>รูปถ่าย (ถ้ามี)</label><input type="file" id="v_photo" accept="image/*" capture="environment"></div></div>
+    <img id="v_prev" class="hidden" style="max-width:100%;border-radius:8px;margin-top:8px">
+    <label class="chk" style="margin-top:14px"><input type="checkbox" id="v_close"> สิ้นสุดการเฝ้าระวัง (ปิดเคส)</label>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn" id="v_save" style="flex:1">💾 บันทึกและส่งผลให้ ICN</button>
+      <button class="btn ghost" id="v_cancel">ยกเลิก</button>
+    </div>`;
+  const dayCalc=()=>{ const v=$('v_date').value; $('v_day').value = v ? Math.round((Date.parse(v)-Date.parse(c.dc_date))/864e5)+' วัน' : ''; };
+  $('v_date').onchange=dayCalc; dayCalc();
+  $('sheet').querySelectorAll('[data-sec] input,[data-sec] select').forEach(e=>e.addEventListener('change',checkFlags));
+  $('v_T').oninput=()=>{ if(parseFloat($('v_T').value)>=38) $('sheet').querySelectorAll('input[name$="__fever"][value="มี"]').forEach(r=>{ r.checked=true; }); checkFlags(); };
+  $('v_photo').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; VPHOTO=await shrink(f); $('v_prev').src=VPHOTO; $('v_prev').classList.remove('hidden'); };
+  $('v_cancel').onclick=()=>openCase(c.case_id);
+  $('v_save').onclick=saveVisit;
+  $('sheet').scrollTop=0;
+}
+
+function secForm(t){
+  const o={}; (VF[t]||[]).forEach(([k,,typ])=>{
+    const els=[...$('sheet').querySelectorAll(`[name="${t}__${k}"]`)];
+    let v = typ==='checks' ? els.filter(e=>e.checked).map(e=>e.value).join(' | ')
+          : typ==='yn' ? (els.find(e=>e.checked)||{}).value||'' : (els[0]||{}).value||'';
+    if(v) o[k]=v;
+  }); return o;
+}
+function isAbn(t,form){
+  return (VF[t]||[]).some(([k,,typ,,abn])=>{
+    if(!abn||!form[k]) return false;
+    if(abn===1) return form[k]==='มี';
+    return form[k].split(' | ').some(x=>abn.includes(x));
+  });
+}
+function checkFlags(){
+  VCASE.types.split(',').forEach(t=>{
+    const abn=isAbn(t,secForm(t));
+    $('sheet').querySelector(`[data-flag="${t}"]`).classList.toggle('hidden',!abn);
+    const picked=$('sheet').querySelector(`[name="${t}__RESULT"]:checked`);
+    if(abn && !picked) $('sheet').querySelector(`[name="${t}__RESULT"][value="สงสัยติดเชื้อ"]`).checked=true;
+  });
+}
+function shrink(file){ return new Promise((ok,no)=>{ const img=new Image(); img.onload=()=>{ const m=1280, k=Math.min(1,m/Math.max(img.width,img.height));
+  const cv=document.createElement('canvas'); cv.width=img.width*k; cv.height=img.height*k; cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  ok(cv.toDataURL('image/jpeg',0.75)); URL.revokeObjectURL(img.src); }; img.onerror=no; img.src=URL.createObjectURL(file); }); }
+
+async function saveVisit(){
+  const c=VCASE, miss=[];
+  const items=c.types.split(',').map(t=>{ const r=$('sheet').querySelector(`[name="${t}__RESULT"]:checked`); if(!r) miss.push('สรุปผล '+TYPE_LABEL[t]); return {type:t,form:secForm(t),result:r?r.value:''}; });
+  if(!$('v_date').value) miss.unshift('วันที่เยี่ยม');
+  if(!$('v_ref').value) miss.push('การส่งต่อ');
+  if(miss.length) return toast('กรุณากรอก: '+miss.join(', '),4000);
+  const visit={visit_date:$('v_date').value, vitals:{T:$('v_T').value,P:$('v_P').value,R:$('v_R').value,BP:$('v_BP').value},
+    items, referred:$('v_ref').value, note:$('v_note').value.trim(), next_visit:$('v_next').value, close:$('v_close').checked, photo:VPHOTO};
+  $('v_save').disabled=true; $('v_save').textContent='กำลังบันทึก...';
+  try{
+    await api('saveVisit',{case_id:c.case_id,visit});
+    toast('✅ บันทึกผลเยี่ยมแล้ว · ส่งผลให้ ICN แล้ว',3500);
+    await openCase(c.case_id); if(S.tab==='list') loadList();
+  }catch(e){ toast(e.message,4000); $('v_save').disabled=false; $('v_save').textContent='💾 บันทึกและส่งผลให้ ICN'; }
+}
+
+function visitsHtml(vs){
+  if(!vs||!vs.length) return '<div style="color:var(--mu);font-size:14px">ยังไม่มีการบันทึกผลเยี่ยม</div>';
+  const g={}; vs.forEach(v=>(g[v.visit_id]=g[v.visit_id]||[]).push(v));
+  return Object.values(g).sort((a,b)=>a[0].visit_date<b[0].visit_date?1:-1).map(rows=>{
+    const v=rows[0], vt=v.vitals||{};
+    const vit=['T','P','R','BP'].filter(k=>vt[k]).map(k=>k+' '+esc(vt[k])).join(' · ');
+    return `<div class="visit">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>${thDate(v.visit_date)}</b><span style="font-size:13px;color:var(--mu)">${esc(v.visitor)}</span></div>
+      ${vit?`<div style="font-size:13px;color:var(--mu)">${vit}</div>`:''}
+      ${rows.map(r=>{ const f=r.form||{};
+        const lines=Object.entries(f).map(([k,val])=>{ const d=VF[r.type]&&VF[r.type].find(x=>x[0]===k); return `<div>${d?d[1]:k}</div><div>${esc(val).split(' | ').join('<br>')}</div>`; }).join('');
+        return `<details style="margin-top:6px"><summary><span class="tag">${TYPE_LABEL[r.type]}</span> <span class="badge b-${resCls(r.result)}">${esc(r.result)}</span></summary><div class="kv" style="margin-top:6px">${lines||'<div>-</div><div></div>'}</div></details>`; }).join('')}
+      <div class="kv" style="margin-top:6px"><div>การส่งต่อ</div><div>${esc(v.referred)}</div>
+        ${v.note?`<div>การพยาบาล/คำแนะนำ</div><div>${esc(v.note)}</div>`:''}
+        ${v.next_visit?`<div>นัดเยี่ยมครั้งถัดไป</div><div>${thDate(v.next_visit)}</div>`:''}</div>
+      ${v.photo_id?`<button class="btn ghost" style="padding:6px 10px;margin-top:6px;font-size:14px" onclick="showPhoto('${esc(v.photo_id)}',this)">🖼️ ดูรูป</button>`:''}
+    </div>`;
+  }).join('');
+}
+async function showPhoto(id,btn){
+  btn.disabled=true; btn.textContent='กำลังโหลด...';
+  try{ const src=await api('getPhoto',{photo_id:id}); const img=document.createElement('img'); img.src=src; img.style.cssText='max-width:100%;border-radius:8px;margin-top:6px'; btn.replaceWith(img); }
+  catch(e){ toast(e.message); btn.disabled=false; btn.textContent='🖼️ ดูรูป'; }
+}
+
+/* ===== ขั้นที่ 3 ===== */
+const VHV_FLAGS = {
+  FEVER:['มีไข้ ตัวร้อน หนาวสั่น',[]], DROWSY:['ซึมลง อ่อนเพลียมาก กินไม่ได้',[]],
+  URINE:['ปัสสาวะขุ่น มีหนอง มีกลิ่นเหม็น',['FOLEY']], NOFLOW:['ปัสสาวะไม่ไหล หรือไหลน้อยลง',['FOLEY']],
+  WOUND:['แผลบวม แดง มีหนอง หรือแผลแยก',['PERI','SSI']], LOCHIA:['น้ำคาวปลามีกลิ่นเหม็น',['PERI']],
+  BABY:['สะดือทารกแดง มีหนอง มีกลิ่น หรือตาแฉะ',['EYE','UMB']], CAPD:['น้ำยาล้างไตขุ่น หรือปวดท้อง',['CAPD']],
+  TUBE:['รอบสายล้างไต/เส้นฟอกเลือด บวมแดง มีหนอง',['CAPD','HD']], IVSITE:['ตำแหน่งที่เคยให้น้ำเกลือ บวม แดง ปวด',['PHLEB']],
+  TBMED:['ไม่ได้กินยาวัณโรค หรือกินไม่ครบ',['TB']], COUGH:['ไอมากขึ้น หรือไอเป็นเลือด',['TB']],
+  FAMILY:['คนในบ้านมีไข้/อาการติดเชื้อคล้ายกัน',['MDRO','TB']]
+};
+const VHV_TYPE = {PERI:'แผลหลังคลอด',EYE:'ดูแลตาทารก',UMB:'ดูแลสะดือทารก',SSI:'แผลผ่าตัด',FOLEY:'คาสายปัสสาวะ',CAPD:'ล้างไตทางหน้าท้อง',HD:'ฟอกเลือด',PHLEB:'แผลให้น้ำเกลือ',TB:'วัณโรค',MDRO:'เชื้อดื้อยา'};
+const COLOR = {RED:['🔴','แจ้งอาการผิดปกติ','NORESP'],YELLOW:['🟡','ขอให้ จนท.ติดต่อ','OVERDUE'],GREEN:['🟢','ปกติดี','ONTIME']};
+const thMonth = k => { const m=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; const [y,mm]=k.split('-').map(Number); return m[mm-1]+String(y+543).slice(-2); };
+const nowTH = () => new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+const fyNow = () => { const [y,m]=nowTH().split('-').map(Number); return (m>=10?y+1:y)+543; };
+const fyMonths = fy => { const s=fy-543-1, a=[]; for(let i=0;i<12;i++){ const mm=(9+i)%12+1, yy=mm>=10?s:s+1; a.push(yy+'-'+String(mm).padStart(2,'0')); } return a; };
+const pct = (a,b) => b ? Math.round(a*1000/b)/10 : null;
+const pctCls = v => v===null?'':v>=80?'ok':v>=50?'mid':'bad';
+
+/* ---------- คำนวณ ---------- */
+function respStat(cases){
+  const o={n:cases.length,pend:0,ontime:0,late:0,over:0,noresp:0};
+  cases.forEach(c=>{ if(['WAIT','DUE'].includes(c.state)) o.pend++; else if(c.state==='ONTIME') o.ontime++; else if(c.state==='LATE') o.late++; else if(c.state==='OVERDUE') o.over++; else o.noresp++; });
+  o.ans=o.ontime+o.late; o.due=o.n-o.pend; o.rate=pct(o.ans,o.due); o.rateOn=pct(o.ontime,o.due); return o;
+}
+const RANK={'ไม่ติดเชื้อ':0,'สงสัยติดเชื้อ':1,'ติดเชื้อ':2};
+function worstByCaseType(visits){ // (case,type) → ผลที่รุนแรงที่สุด
+  const m={}; visits.forEach(v=>{ const k=v.case_id+'|'+v.type; if(!(k in m)||RANK[v.result]>RANK[m[k].result]) m[k]=v; }); return Object.values(m);
+}
+function infStat(visits,types){
+  const w=worstByCaseType(visits).filter(v=>types.includes(v.type));
+  return {n:w.length,inf:w.filter(v=>v.result==='ติดเชื้อ').length,sus:w.filter(v=>v.result==='สงสัยติดเชื้อ').length};
+}
+
+/* ---------- Dashboard ---------- */
+function initDash(){
+  const fy=fyNow();
+  $('dFy').innerHTML=[fy,fy-1].map(y=>`<option value="${y}">ปีงบ ${y}</option>`).join('');
+  $('dUnit').innerHTML='<option value="">ทุกหน่วยบริการ</option>'+S.units.map(x=>`<option value="${x.code}">${esc(x.name)}</option>`).join('');
+  $('dUnit').classList.toggle('hidden',S.user.role==='UNIT');
+  if(S.user.role==='UNIT') $('dUnit').value=S.user.unit_code;
+  $('dFy').onchange=loadDash; $('dUnit').onchange=renderDash;
+  $('pDistrict').onclick=printDistrict; $('pUnitYear').onclick=printUnitYear; $('pUnit16').onclick=printUnit16;
+}
+function fillMonths(){
+  const ms=fyMonths(+$('dFy').value), cur=nowTH().slice(0,7);
+  $('dMonth').innerHTML=ms.map(m=>`<option value="${m}" ${m===cur?'selected':''}>${thMonth(m)}</option>`).join('');
+}
+async function loadDash(){
+  fillMonths(); $('dashBody').innerHTML='<div class="empty">กำลังโหลด...</div>';
+  try{ S.dash=await api('dashboard',{fy:$('dFy').value}); renderDash(); }
+  catch(e){ $('dashBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+function dashUnits(){ const u=$('dUnit').value; return S.units.filter(x=>!u||x.code===u); }
+function renderDash(){
+  const D=S.dash, uf=$('dUnit').value, ms=fyMonths(+$('dFy').value);
+  const cases=D.cases.filter(c=>!uf||c.unit_code===uf), visits=D.visits.filter(v=>!uf||v.unit_code===uf);
+  const vhv=D.vhv.filter(v=>!uf||v.unit_code===uf);
+  const R=respStat(cases), I=infStat(visits,TYPES.map(t=>t[0]));
+  const tile=(n,l,sub,cls='')=>`<div class="tile ${cls}"><div class="tn">${n}</div><div class="tl">${l}</div>${sub?`<div class="ts">${sub}</div>`:''}</div>`;
+  const units=dashUnits();
+  let h=`<div class="tiles">
+    ${tile(R.n,'เคสจำหน่ายที่ต้องเฝ้าระวัง',`รอครบกำหนด ${R.pend} ราย`)}
+    ${tile(R.rate===null?'-':R.rate+'%','ร้อยละตอบกลับ (≤30 วัน)',`เป้าหมาย > 80% · ${R.ans}/${R.due}`,pctCls(R.rate))}
+    ${tile(R.rateOn===null?'-':R.rateOn+'%','ตอบกลับทันเวลา (≤7 วัน)',`${R.ontime}/${R.due}`,pctCls(R.rateOn))}
+    ${tile(R.over,'ค้างเยี่ยม (เกิน 7 วัน)',`ไม่ตอบกลับ ${R.noresp} ราย`,R.over?'bad':'')}
+    ${tile(I.inf,'ติดเชื้อในชุมชน',`สงสัย ${I.sus} · จาก ${I.n} ตำแหน่งที่เฝ้าระวัง`,I.inf?'bad':'')}
+    ${tile(vhv.length,'รายงานจาก อสม.',`🔴 ${vhv.filter(v=>v.color==='RED').length} · 🟡 ${vhv.filter(v=>v.color==='YELLOW').length}`)}
+  </div>`;
+  // ตารางรายหน่วย
+  h+=`<h3>การตอบกลับรายหน่วยบริการ</h3><div class="tw"><table class="tb"><tr><th>หน่วยบริการ</th><th>เคส</th><th>รอ</th><th>ตอบกลับ</th><th>ทันเวลา</th><th>ค้าง</th><th>ไม่ตอบ</th><th>% ตอบกลับ</th></tr>`+
+    units.map(u=>{ const r=respStat(cases.filter(c=>c.unit_code===u.code)); return `<tr><td class="l">${esc(u.name)}</td><td>${r.n}</td><td>${r.pend}</td><td>${r.ans}</td><td>${r.ontime}</td><td>${r.over}</td><td>${r.noresp}</td><td class="${pctCls(r.rate)}">${r.rate===null?'-':r.rate+'%'}</td></tr>`; }).join('')+`</table></div>`;
+  // รายเดือน
+  h+=`<h3>ร้อยละตอบกลับรายเดือน (ตามเดือนที่จำหน่าย)</h3><div class="tw"><table class="tb"><tr><th>หน่วยบริการ</th>${ms.map(m=>`<th>${thMonth(m)}</th>`).join('')}</tr>`+
+    units.map(u=>`<tr><td class="l">${esc(u.name)}</td>${ms.map(m=>{ const r=respStat(cases.filter(c=>c.unit_code===u.code&&c.dc_date.slice(0,7)===m)); return `<td class="${pctCls(r.rate)}">${r.rate===null?(r.n?'รอ':'-'):Math.round(r.rate)}</td>`; }).join('')}</tr>`).join('')+`</table></div>`;
+  // ตามตำแหน่ง
+  h+=`<h3>ผลการเฝ้าระวังแยกตามตำแหน่ง/โรค</h3><div class="tw"><table class="tb"><tr><th>ตำแหน่ง</th><th>เฝ้าระวัง</th><th>ไม่ติดเชื้อ</th><th>สงสัย</th><th>ติดเชื้อ</th><th>อัตราติดเชื้อ</th></tr>`+
+    TYPES.map(([k,l])=>{ const s=infStat(visits,[k]); if(!s.n) return ''; return `<tr><td class="l">${l}</td><td>${s.n}</td><td>${s.n-s.inf-s.sus}</td><td>${s.sus}</td><td class="${s.inf?'bad':''}">${s.inf}</td><td>${pct(s.inf,s.n)}%</td></tr>`; }).join('')+`</table></div>`;
+  h+=`<p class="note">ร้อยละตอบกลับ = เคสที่ รพ.สต. เยี่ยมและบันทึกผลภายใน 30 วัน ÷ เคสที่พ้นกำหนด 7 วันแล้ว (ไม่นับเคสที่ยังอยู่ระหว่างรอ) · ผลติดเชื้อนับรายตำแหน่งต่อเคส ใช้ผลที่รุนแรงที่สุด</p>`;
+  $('dashBody').innerHTML=h;
+}
+
+/* ---------- พิมพ์รายงาน ---------- */
+const GROUPS=[['แผลฝีเย็บ',['PERI']],['ตา/สะดือ',['EYE','UMB']],['แผล TR/C/S',['SSI']],["Foley's cath",['FOLEY']],['CAPD',['CAPD']],['HD',['HD']],['Phlebitis',['PHLEB']],['ดื้อยา',['MDRO']],['TB',['TB']]];
+function doPrint(html,landscape){
+  $('pageStyle').textContent=`@page{size:A4 ${landscape?'landscape':'portrait'};margin:12mm}`;
+  $('print').innerHTML=html; setTimeout(()=>window.print(),100);
+}
+function printDistrict(){
+  const m=$('dMonth').value, D=S.dash, units=dashUnits();
+  const V=D.visits.filter(v=>v.visit_date.slice(0,7)===m);
+  const cell=(vs,ts)=>{ const s=infStat(vs,ts); return `<td>${s.inf}${s.sus?` (${s.sus})`:''}</td><td>${s.n-s.inf-s.sus}</td>`; };
+  const row=(name,vs,cs)=>{ const r=respStat(cs); return `<tr><td class="l">${name}</td>${GROUPS.map(g=>cell(vs,g[1])).join('')}<td>${infStat(vs,TYPES.map(t=>t[0])).n}</td><td>${r.rate===null?'-':r.rate+'%'}</td></tr>`; };
+  const C=D.cases.filter(c=>c.dc_date.slice(0,7)===m);
+  doPrint(`<h1>แบบสรุปผลการเฝ้าระวังการติดเชื้อในตำแหน่งสำคัญ หลังจำหน่าย และเฝ้าระวังการติดเชื้อในชุมชน คปสอ.กุสุมาลย์</h1>
+    <h2>ประจำเดือน ${thMonth(m)} · ปีงบประมาณ ${$('dFy').value}</h2>
+    <p>ตัวชี้วัด : ร้อยละการตอบกลับเฝ้าระวังการติดเชื้อในตำแหน่งที่สำคัญหลังการจำหน่าย มากกว่าร้อยละ 80</p>
+    <table class="pt"><tr><th rowspan="2">หน่วยบริการ</th>${GROUPS.map(g=>`<th colspan="2">${g[0]}</th>`).join('')}<th rowspan="2">รวมการเยี่ยม</th><th rowspan="2">ร้อยละตอบกลับ*</th></tr>
+    <tr>${GROUPS.map(()=>'<th>ติดเชื้อ</th><th>ไม่ติด</th>').join('')}</tr>
+    ${units.map(u=>row(esc(u.name),V.filter(v=>v.unit_code===u.code),C.filter(c=>c.unit_code===u.code))).join('')}
+    ${units.length>1?row('<b>รวม</b>',V.filter(v=>units.some(u=>u.code===v.unit_code)),C.filter(c=>units.some(u=>u.code===c.unit_code))):''}</table>
+    <p class="note">ตัวเลขในวงเล็บ = สงสัยติดเชื้อ · การเยี่ยมนับตามเดือนที่เยี่ยม (1 ตำแหน่งต่อเคส) · *ร้อยละตอบกลับของเคสที่จำหน่ายในเดือนนี้ (ไม่นับเคสที่ยังไม่ครบกำหนด)</p>
+    <p class="sig">ผู้สรุปรายงาน ........................................................ วันที่ ${thDate(nowTH())}</p>`,true);
+}
+function printUnitYear(){
+  const u=$('dUnit').value; if(!u) return toast('กรุณาเลือกหน่วยบริการก่อน');
+  const ms=fyMonths(+$('dFy').value), C=S.dash.cases.filter(c=>c.unit_code===u);
+  const rows=TYPES.map(([k,l])=>{ const cs=C.filter(c=>c.types.split(',').includes(k)); const r=respStat(cs);
+    return `<tr><td class="l">${l}</td>${ms.map(m=>`<td>${cs.filter(c=>c.dc_date.slice(0,7)===m).length||''}</td>`).join('')}<td>${cs.length}</td><td>${r.ans}</td><td>${r.rate===null?'-':r.rate+'%'}</td></tr>`; }).join('');
+  const r=respStat(C);
+  doPrint(`<h1>แบบสรุปผลการเฝ้าระวังการติดเชื้อในตำแหน่งสำคัญ หลังจำหน่าย คปสอ.กุสุมาลย์ ปีงบประมาณ ${$('dFy').value}</h1>
+    <h2>${esc(unitName(u))}</h2>
+    <p>ตัวชี้วัด : ร้อยละการตอบกลับเฝ้าระวังติดเชื้อในตำแหน่ง/โรคติดเชื้อที่สำคัญในชุมชน หลังการจำหน่าย มากกว่าร้อยละ 80</p>
+    <table class="pt"><tr><th rowspan="2">ตำแหน่ง/โรคติดเชื้อที่สำคัญ</th><th colspan="12">จำนวนเฝ้าระวังการติดเชื้อในชุมชน (ตามเดือนที่จำหน่าย)</th><th rowspan="2">รวม</th><th rowspan="2">จำนวนการเยี่ยม</th><th rowspan="2">ร้อยละการเยี่ยม</th></tr>
+    <tr>${ms.map(m=>`<th>${thMonth(m)}</th>`).join('')}</tr>${rows}
+    <tr><td class="l"><b>รวมจำนวนเคสเฝ้าระวังการติดเชื้อฯ</b></td>${ms.map(m=>`<td>${C.filter(c=>c.dc_date.slice(0,7)===m).length||''}</td>`).join('')}<td><b>${C.length}</b></td><td><b>${r.ans}</b></td><td><b>${r.rate===null?'-':r.rate+'%'}</b></td></tr></table>
+    <p class="note">จำนวนการเยี่ยม = เยี่ยมและตอบกลับภายใน 30 วันหลังจำหน่าย · ร้อยละคิดจากเคสที่พ้นกำหนด 7 วันแล้ว (${r.due} ราย)</p>
+    <p class="sig">ลงชื่อ ผู้บันทึก ........................................................</p>`,true);
+}
+function printUnit16(){
+  const u=$('dUnit').value; if(!u) return toast('กรุณาเลือกหน่วยบริการก่อน');
+  const m=$('dMonth').value, D=S.dash;
+  const V=D.visits.filter(v=>v.unit_code===u&&v.visit_date.slice(0,7)===m);
+  const IU=D.inunit.filter(x=>x.unit_code===u&&x.svc_date.slice(0,7)===m);
+  const EX=D.exposure.filter(x=>x.unit_code===u&&x.ex_date.slice(0,7)===m);
+  const iu=p=>IU.filter(x=>x.procedure===p), iuInf=p=>iu(p).filter(x=>x.result==='ติดเชื้อ').length;
+  const cm=ts=>infStat(V,ts);
+  const all=cm(TYPES.map(t=>t[0]));
+  const site=(no,lab,n,inf,infLab)=>`<tr><td>${no}. จำนวนผู้ป่วยเฝ้าระวังการติดเชื้อ ตำแหน่ง ${lab}</td><td>${n} ราย</td></tr><tr><td class="ind">มีการติดเชื้อตำแหน่ง ${infLab||lab}</td><td>${inf} ราย</td></tr>`;
+  const line=(t,v)=>`<tr><td>${t}</td><td>${v} ราย</td></tr>`;
+  doPrint(`<h1>แบบสรุปผลการเฝ้าระวังการติดเชื้อทั้งใน รพ.สต. และในชุมชน ประจำ ${esc(unitName(u))}</h1>
+    <h2>ประจำเดือน ${thMonth(m)}</h2>
+    <table class="pt p16">
+    ${line('1. จำนวนผู้ป่วยที่เฝ้าระวังการติดเชื้อใน รพ.สต. ทั้งหมด (ใน รพ.สต. '+IU.length+' + ชุมชน '+all.n+')',IU.length+all.n)}
+    ${line('2. จำนวนผู้ป่วยมีการติดเชื้อ',IU.filter(x=>x.result==='ติดเชื้อ').length+all.inf)}
+    ${site(3,'ฉีดยา IM',iu('ฉีดยา IM').length,iuInf('ฉีดยา IM'),'IM')}
+    ${site(4,'แผล (ทำแผล + แผลผ่าตัดหลังจำหน่าย)',iu('ทำแผล').length+cm(['SSI']).n,iuInf('ทำแผล')+cm(['SSI']).inf,'แผล')}
+    ${site(5,'Cath (สวน Cath + คาสายหลังจำหน่าย)',iu('สวน Cath').length+cm(['FOLEY']).n,iuInf('สวน Cath')+cm(['FOLEY']).inf,'Cath')}
+    ${site(6,'CAPD',cm(['CAPD']).n,cm(['CAPD']).inf)}
+    ${site(7,'HD',cm(['HD']).n,cm(['HD']).inf)}
+    ${site(8,'เย็บแผล',iu('เย็บแผล').length,iuInf('เย็บแผล'),'แผลเย็บ')}
+    ${site(9,'แผลฝีเย็บมารดาคลอด',cm(['PERI']).n,cm(['PERI']).inf,'แผลฝีเย็บ')}
+    ${site(10,'ตา สะดือ ทารกแรกเกิด',cm(['EYE','UMB']).n,cm(['EYE','UMB']).inf,'ตา สะดือ ทารกแรกเกิด')}
+    ${line('11. จำนวนผู้ป่วยดื้อยา มารับบริการใน รพ.สต.','.........')}
+    <tr><td class="ind">จำนวนผู้ป่วยติดเชื้อดื้อยาที่เฝ้าระวังการติดเชื้อในเขตชุมชน รพ.สต.</td><td>${cm(['MDRO']).n} ราย</td></tr>
+    ${line('12. จำนวนผู้ป่วย TB มารับบริการใน รพ.สต.','.........')}
+    <tr><td class="ind">จำนวนผู้ป่วยวัณโรคที่เฝ้าระวังการติดเชื้อในเขตชุมชน รพ.สต.</td><td>${cm(['TB']).n} ราย</td></tr>
+    ${line('13. จำนวนบุคลากรถูกเข็มทิ่มตำ',EX.filter(x=>x.ex_type.includes('เข็ม')).length)}
+    ${line('14. จำนวนบุคลากรสัมผัสสารคัดหลั่ง',EX.filter(x=>x.ex_type.includes('สารคัดหลั่ง')).length)}
+    ${line('15. จำนวนบุคลากรได้รับการดูแล เจาะเลือด รับยาต้านไวรัส ฯ',EX.filter(x=>x.care).length)}
+    ${line('16. จำนวนบุคลากรติดเชื้อขณะปฏิบัติหน้าที่',EX.filter(x=>x.infected==='ติดเชื้อ').length)}
+    </table>
+    <p class="note">ข้อ 11–12 บรรทัดแรก (มารับบริการใน รพ.สต.) ระบบยังไม่มีข้อมูล ให้กรอกด้วยมือ · ผลในชุมชนนับจากการเยี่ยมในเดือนนี้</p>
+    <div class="sig" style="text-align:center;margin-top:40px">ผู้รายงาน .............................................................<br>( ............................................................. )<br>ตำแหน่ง ...................................................................<br>วันที่ ${thDate(nowTH())}</div>`,false);
+}
+
+/* ---------- อสม./CG ---------- */
+async function loadVhv(){
+  $('vhvList').innerHTML='<div class="empty">กำลังโหลด...</div>';
+  try{
+    const l=await api('vhvCases');
+    $('vhvList').innerHTML = l.length ? l.map(c=>`<div class="case vcase" data-id="${c.case_id}" style="border-left-color:${c.last_date===nowTH()?'var(--g)':'var(--b)'}">
+      <div style="flex:1"><b style="font-size:17px">${esc(c.prefix)}${esc(c.fullname)}</b><br>
+        <span class="meta">บ้านเลขที่ ${esc(c.house_no||'-')} หมู่ ${esc(c.moo)} · ออกจาก รพ. มาแล้ว ${c.days} วัน</span><br>
+        ${c.types.split(',').map(t=>`<span class="tag">${VHV_TYPE[t]}</span>`).join('')}</div>
+      <div style="text-align:center;font-size:13px">${c.last_color?COLOR[c.last_color][0]+'<br>'+thDate(c.last_date).replace(/ \d{4}$/,''):'ยังไม่<br>รายงาน'}</div></div>`).join('')
+      : '<div class="empty">ไม่มีผู้ป่วยที่ต้องเฝ้าระวังในหมู่บ้านตอนนี้ 👍</div>';
+    S.vcases=l; $('vhvList').querySelectorAll('.vcase').forEach(e=>e.onclick=()=>openVhv(l.find(x=>x.case_id===e.dataset.id)));
+  }catch(e){ $('vhvList').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+function openVhv(c){
+  const ts=c.types.split(',');
+  const flags=Object.entries(VHV_FLAGS).filter(([,v])=>!v[1].length||v[1].some(t=>ts.includes(t)));
+  $('sheet').innerHTML=`<h2 style="margin:0">${esc(c.prefix)}${esc(c.fullname)}</h2>
+    <div style="color:var(--mu)">บ้านเลขที่ ${esc(c.house_no||'-')} หมู่ ${esc(c.moo)}</div>
+    <p style="font-weight:700;margin:14px 0 6px">วันนี้ผู้ป่วยมีอาการเหล่านี้ไหม? <span style="font-weight:400;color:var(--mu)">(แตะเลือกข้อที่มี)</span></p>
+    ${flags.map(([k,v])=>`<label class="big"><input type="checkbox" value="${k}"><span>${v[0]}</span></label>`).join('')}
+    <label class="big yel"><input type="checkbox" id="h_unsure"><span>ไม่แน่ใจ อยากให้เจ้าหน้าที่โทรหา</span></label>
+    <label>หมายเหตุ (ถ้ามี)</label><textarea id="h_note"></textarea>
+    <button class="btn full" id="h_save" style="font-size:18px;padding:14px"></button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="$('modal').classList.remove('show')">ยกเลิก</button>`;
+  $('modal').classList.add('show');
+  const upd=()=>{ const n=$('sheet').querySelectorAll('.big:not(.yel) input:checked').length, u=$('h_unsure').checked;
+    $('h_save').textContent = n ? '🚨 ส่งแจ้งเจ้าหน้าที่ รพ.สต.' : u ? '🟡 ส่งให้เจ้าหน้าที่ติดต่อกลับ' : '✅ ปกติดี ส่งรายงาน';
+    $('h_save').style.background = n ? 'var(--r)' : u ? 'var(--y)' : 'var(--g)'; };
+  $('sheet').querySelectorAll('.big input').forEach(i=>i.onchange=upd); upd();
+  $('h_save').onclick=async()=>{
+    $('h_save').disabled=true;
+    try{ const flags=[...$('sheet').querySelectorAll('.big:not(.yel) input:checked')].map(i=>i.value);
+      const r=await api('saveVhvCheck',{case_id:c.case_id,flags,unsure:$('h_unsure').checked,note:$('h_note').value.trim()});
+      $('modal').classList.remove('show'); toast(r.color==='GREEN'?'✅ ส่งรายงานแล้ว ขอบคุณค่ะ':'📨 แจ้งเจ้าหน้าที่ รพ.สต. แล้ว',3500); loadVhv();
+    }catch(e){ toast(e.message); $('h_save').disabled=false; }
+  };
+}
+function vhvHtml(list){
+  if(!list||!list.length) return '<div style="color:var(--mu);font-size:14px">ยังไม่มีรายงานจาก อสม./CG</div>';
+  return list.map(v=>`<div class="visit"><b>${COLOR[v.color][0]} ${thDate(v.check_date)}</b> · <span style="font-size:13px;color:var(--mu)">${esc(v.reporter)}</span>
+    <div style="font-size:14px">${v.flags?v.flags.split(',').map(f=>'• '+(VHV_FLAGS[f]||[f])[0]).join('<br>'):COLOR[v.color][1]}${v.unsure==='Y'&&v.flags?'<br>• ขอให้เจ้าหน้าที่ติดต่อกลับ':''}</div>
+    ${v.note?`<div style="font-size:13px;color:var(--mu)">หมายเหตุ: ${esc(v.note)}</div>`:''}</div>`).join('');
+}
+
+/* ---------- ทะเบียนใน รพ.สต. + บุคลากรสัมผัสเชื้อ ---------- */
+const PROCS=['ฉีดยา IM','เย็บแผล','ทำแผล','สวน Cath','อื่นๆ'];
+const CARES=['ล้างแผล/ล้างบริเวณที่สัมผัสทันที','เจาะเลือดตรวจ (บุคลากร/ผู้ป่วยต้นเหตุ)','ได้รับยาต้านไวรัส (PEP)','ได้รับวัคซีน/HBIG','ส่งพบแพทย์'];
+function initIU(){
+  $('iuMonth').value=nowTH().slice(0,7); $('iuMonth').onchange=loadIU;
+  $('iuUnit').innerHTML=S.units.map(x=>`<option value="${x.code}">${esc(x.name)}</option>`).join('');
+  $('iuUnit').classList.toggle('hidden',S.user.role!=='PM');
+  $('iu_procedure').innerHTML='<option></option>'+PROCS.map(p=>`<option>${p}</option>`).join('');
+  $('iu_procedure').onchange=()=>$('iu_proc_other_w').classList.toggle('hidden',$('iu_procedure').value!=='อื่นๆ');
+  $('ex_care').innerHTML=CARES.map(c=>`<label class="chk" style="margin-top:6px"><input type="checkbox" value="${c}"> ${c}</label>`).join('');
+  $('iuSave').onclick=saveIU; $('exSave').onclick=saveEX;
+  document.querySelectorAll('[data-iut]').forEach(b=>b.onclick=()=>{ document.querySelectorAll('[data-iut]').forEach(x=>x.classList.toggle('on',x===b));
+    $('iuA').classList.toggle('hidden',b.dataset.iut!=='A'); $('iuB').classList.toggle('hidden',b.dataset.iut!=='B'); });
+  $('iu_svc_date').value=$('ex_ex_date').value=nowTH();
+}
+async function loadIU(){
+  $('iuList').innerHTML=$('exList').innerHTML='<div class="empty">กำลังโหลด...</div>';
+  try{
+    const [a,b]=await Promise.all([api('listInUnit',{month:$('iuMonth').value}),api('listExposure',{month:$('iuMonth').value})]);
+    S.iu=a; S.ex=b;
+    $('iuList').innerHTML = a.length ? a.map(x=>`<div class="visit">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>${thDate(x.svc_date)} · ${esc(x.fullname)}</b><span class="badge b-${x.result==='ติดเชื้อ'?'NORESP':x.result==='ไม่ติดเชื้อ'?'ONTIME':'WAIT'}">${esc(x.result)}</span></div>
+      <div style="font-size:13px;color:var(--mu)">${esc(x.age)} ม.${esc(x.moo)} · Dx ${esc(x.dx||'-')} · <span class="tag">${esc(x.procedure==='อื่นๆ'?x.proc_other||'อื่นๆ':x.procedure)}</span>${S.user.role==='PM'?' · '+esc(unitName(x.unit_code)):''}</div>
+      <div class="kv" style="margin-top:4px"><div>A</div><div>${esc(x.assess||'-')}</div><div>I</div><div>${esc(x.intervention||'-')}</div><div>E</div><div>${esc(x.evaluation||'-')}</div></div>
+      <button class="btn ghost" style="padding:5px 10px;font-size:14px;margin-top:6px" onclick="editIU('${x.iu_id}')">✏️ อัปเดตผล</button></div>`).join('')
+      : '<div class="empty">ยังไม่มีรายการในเดือนนี้</div>';
+    $('exList').innerHTML = b.length ? b.map(x=>`<div class="visit">
+      <div style="display:flex;justify-content:space-between;gap:8px"><b>${thDate(x.ex_date)} · ${esc(x.staff_name)}</b><span class="badge b-${x.infected==='ติดเชื้อ'?'NORESP':x.infected==='ไม่ติดเชื้อ'?'ONTIME':'WAIT'}">${esc(x.infected)}</span></div>
+      <div style="font-size:14px">${esc(x.ex_type)}${x.detail?' · '+esc(x.detail):''}</div>
+      <div style="font-size:13px;color:var(--mu)">${x.care?esc(x.care).split(' | ').join(' · '):'ยังไม่ระบุการดูแล'}</div>
+      <button class="btn ghost" style="padding:5px 10px;font-size:14px;margin-top:6px" onclick="editEX('${x.ex_id}')">✏️ อัปเดตผล</button></div>`).join('')
+      : '<div class="empty">ไม่มีรายการในเดือนนี้</div>';
+  }catch(e){ $('iuList').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
+}
+async function saveIU(){
+  const r={}; ['svc_date','fullname','age','moo','dx','procedure','proc_other','assess','intervention','evaluation','result'].forEach(k=>r[k]=$('iu_'+k).value.trim());
+  if(S.user.role==='PM') r.unit_code=$('iuUnit').value;
+  if(!r.svc_date||!r.fullname||!r.procedure) return toast('กรุณากรอก วันที่ ชื่อ และหัตถการ');
+  $('iuSave').disabled=true;
+  try{ await api('saveInUnit',{rec:r}); toast('✅ บันทึกแล้ว');
+    ['fullname','age','moo','dx','proc_other','assess','intervention','evaluation'].forEach(k=>$('iu_'+k).value=''); $('iu_result').value='รอประเมิน'; loadIU(); }
+  catch(e){ toast(e.message); } finally{ $('iuSave').disabled=false; }
+}
+async function saveEX(){
+  const r={ex_date:$('ex_ex_date').value,staff_name:$('ex_staff_name').value.trim(),ex_type:$('ex_ex_type').value,detail:$('ex_detail').value.trim(),
+    care:[...$('ex_care').querySelectorAll('input:checked')].map(i=>i.value).join(' | '),infected:$('ex_infected').value};
+  if(S.user.role==='PM') r.unit_code=$('iuUnit').value;
+  if(!r.ex_date||!r.staff_name||!r.ex_type) return toast('กรุณากรอก วันที่ ชื่อบุคลากร และประเภทการสัมผัส');
+  $('exSave').disabled=true;
+  try{ await api('saveExposure',{rec:r}); toast('✅ บันทึกแล้ว · แจ้ง ICN แล้ว');
+    $('ex_staff_name').value=$('ex_detail').value=''; $('ex_care').querySelectorAll('input').forEach(i=>i.checked=false); loadIU(); }
+  catch(e){ toast(e.message); } finally{ $('exSave').disabled=false; }
+}
+function editIU(id){
+  const x=S.iu.find(r=>r.iu_id===id);
+  $('sheet').innerHTML=`<h2>อัปเดตผล: ${esc(x.fullname)}</h2><div style="color:var(--mu)">${thDate(x.svc_date)} · ${esc(x.procedure)}</div>
+    <label>A : ประเมินอาการ</label><textarea id="e_a">${esc(x.assess)}</textarea>
+    <label>I : กิจกรรมการพยาบาล</label><textarea id="e_i">${esc(x.intervention)}</textarea>
+    <label>E : ประเมินผล</label><textarea id="e_e">${esc(x.evaluation)}</textarea>
+    <label>ผลการเฝ้าระวัง</label><select id="e_r">${['รอประเมิน','ไม่ติดเชื้อ','ติดเชื้อ'].map(o=>`<option ${o===x.result?'selected':''}>${o}</option>`).join('')}</select>
+    <button class="btn full" id="e_save">บันทึก</button><button class="btn ghost full" style="margin-top:8px" onclick="$('modal').classList.remove('show')">ยกเลิก</button>`;
+  $('modal').classList.add('show');
+  $('e_save').onclick=async()=>{ try{ await api('saveInUnit',{rec:{iu_id:id,assess:$('e_a').value,intervention:$('e_i').value,evaluation:$('e_e').value,result:$('e_r').value}});
+    $('modal').classList.remove('show'); toast('✅ อัปเดตแล้ว'); loadIU(); }catch(e){ toast(e.message); } };
+}
+function editEX(id){
+  const x=S.ex.find(r=>r.ex_id===id), cur=(x.care||'').split(' | ');
+  $('sheet').innerHTML=`<h2>อัปเดต: ${esc(x.staff_name)}</h2><div style="color:var(--mu)">${thDate(x.ex_date)} · ${esc(x.ex_type)}</div>
+    <label>การดูแลที่ได้รับ</label>${CARES.map(c=>`<label class="chk" style="margin-top:6px"><input type="checkbox" value="${c}" ${cur.includes(c)?'checked':''}> ${c}</label>`).join('')}
+    <label>ผลการติดเชื้อ</label><select id="e_inf">${['รอผล','ไม่ติดเชื้อ','ติดเชื้อ'].map(o=>`<option ${o===x.infected?'selected':''}>${o}</option>`).join('')}</select>
+    <button class="btn full" id="e_save">บันทึก</button><button class="btn ghost full" style="margin-top:8px" onclick="$('modal').classList.remove('show')">ยกเลิก</button>`;
+  $('modal').classList.add('show');
+  $('e_save').onclick=async()=>{ try{ await api('saveExposure',{rec:{ex_id:id,care:[...$('sheet').querySelectorAll('.chk input:checked')].map(i=>i.value).join(' | '),infected:$('e_inf').value}});
+    $('modal').classList.remove('show'); toast('✅ อัปเดตแล้ว'); loadIU(); }catch(e){ toast(e.message); } };
+}
+
+/* ===== DEMO MODE (เมื่อยังไม่ใส่ API_URL) ===== */
+const Demo = (()=>{
+  const units=[['PCU','PCU รพ.กุสุมาลย์'],['HKK','รพ.สต.บ้านห้วยกอก'],['BON','รพ.สต.บ้านบอน'],['SPN','รพ.สต.บ้านแสนพัน'],['PPS','รพ.สต.บ้านโพธิไพศาล'],['NPM','รพ.สต.บ้านนาเพียงใหม่'],['NBS','รพ.สต.บ้านหนองบัวสร้าง']].map(([code,name])=>({code,name}));
+  const users={'900001':{name:'ผู้ดูแลระบบ (PM)',role:'PM'},'900002':{name:'ICN รพ.กุสุมาลย์',role:'ICN'},'900003':{name:'พยาบาลตึกผู้ป่วยใน (ทดสอบ)',role:'WARD',ward:'ตึกผู้ป่วยในหญิง'},'900004':{name:'จนท.รพ.สต.นาเพียงใหม่ (ทดสอบ)',role:'UNIT',unit_code:'NPM'},'900005':{name:'อสม.หมู่ 3 (ทดสอบ)',role:'VHV',unit_code:'NPM',moo:'3'}};
+  const J=(k,d)=>JSON.parse(localStorage.getItem(k)||d), W=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+  const today=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+  const ago=n=>new Date(Date.now()+7*3600e3-n*864e5).toISOString().slice(0,10);
+  const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+  const load=()=>{ let d=JSON.parse(localStorage.getItem('ipc_demo')||'null'); if(!d){ d=[
+    {case_id:'IPC2570-0001',hn:'650123',prefix:'นาย',fullname:'สมชาย ใจดี',age:'72 ปี',sex:'ชาย',moo:'3',tambon:'นาเพียง',unit_code:'NPM',dx:'BPH with urinary retention',dc_date:ago(6),types:'FOLEY',caregiver:'นางสมร ใจดี (ภรรยา)',details:{cath_kind:"Foley's cath",indication:'มีการอุดกั้นของท่อปัสสาวะ',cath_date:ago(7),cath_size:'16',balloon:'10',cath_weeks:'4 สัปดาห์',cath_due:ago(-21),uti_hx:'ไม่มี',urine_turbid:'ใส',cg_skill:'ผ่านการสอนและประเมินทักษะการดูแลสายสวนระบบปิดแล้ว',change_plan:'ขอให้พยาบาล รพ.สต. เยี่ยมบ้านเพื่อเปลี่ยนสาย (ติดเตียง/เดินทางลำบาก)'},ward:'ตึกผู้ป่วยในชาย',reg_by:'พยาบาลตึกชาย',first_visit_date:''},
+    {case_id:'IPC2570-0002',hn:'660877',prefix:'นาง',fullname:'บุญมี ศรีสุข',age:'58 ปี',sex:'หญิง',moo:'7',tambon:'นาเพียง',unit_code:'NPM',dx:'Pneumonia (MRSA sputum)',dc_date:ago(10),types:'MDRO',details:{organism:'MRSA',mdro_site:'Sputum'},ward:'ตึกผู้ป่วยในหญิง',reg_by:'พยาบาลตึกหญิง',first_visit_date:''},
+    {case_id:'IPC2570-0003',hn:'670045',prefix:'นาง',fullname:'มาลี คำดี',age:'24 ปี',sex:'หญิง',moo:'1',tambon:'นาเพียง',unit_code:'NPM',dx:'Normal delivery',dc_date:ago(2),types:'PERI,EYE,UMB',details:{birth_date:ago(3)},ward:'ห้องคลอด/หลังคลอด',reg_by:'พยาบาลห้องคลอด',first_visit_date:''},
+    {case_id:'IPC2570-0004',hn:'640332',prefix:'นาย',fullname:'ทองดี มีสุข',age:'61 ปี',sex:'ชาย',moo:'5',tambon:'กุสุมาลย์',unit_code:'BON',dx:'ESRD on CAPD',dc_date:ago(12),types:'CAPD',details:{},ward:'ตึกผู้ป่วยในชาย',reg_by:'พยาบาลตึกชาย',first_visit_date:ago(8)}
+  ]; localStorage.setItem('ipc_demo',JSON.stringify(d)); } return d; };
+  const status=c=>{ const o={...c,days_since_dc:days(c.dc_date,today())}; const t=o.days_since_dc;
+    if(c.first_visit_date){ const v=days(c.dc_date,c.first_visit_date); Object.assign(o, v<=7?{state:'ONTIME',state_label:'ตอบกลับทันเวลา',state_rank:5}:v<=30?{state:'LATE',state_label:'ตอบกลับล่าช้า',state_rank:4}:{state:'NORESP',state_label:'ตอบกลับเกิน 30 วัน',state_rank:3}); }
+    else if(t<=5) Object.assign(o,{state:'WAIT',state_label:'รอเยี่ยม',state_rank:2});
+    else if(t<=7) Object.assign(o,{state:'DUE',state_label:t===7?'ครบกำหนดวันนี้':'ครบกำหนดใน '+(7-t)+' วัน',state_rank:0});
+    else if(t<=30) Object.assign(o,{state:'OVERDUE',state_label:'เกิน 7 วัน ยังไม่เยี่ยม',state_rank:1});
+    else Object.assign(o,{state:'NORESP',state_label:'ไม่ตอบกลับ (เกิน 30 วัน)',state_rank:3});
+    return o; };
+  const me=()=>S.user;
+  return {
+    login({pin}){ const u=users[pin]; if(!u) throw new Error('PIN ไม่ถูกต้อง'); return {token:'demo',user:u,units}; },
+    registerCase({data}){ const d=load(); if(d.some(c=>c.hn===data.hn&&c.dc_date===data.dc_date)) throw new Error('เคสนี้ลงทะเบียนไว้แล้ว');
+      const id='IPC2570-'+String(d.length+1).padStart(4,'0'); d.push({...data,types:data.types.join(','),case_id:id,reg_by:me().name,first_visit_date:''}); localStorage.setItem('ipc_demo',JSON.stringify(d)); return {case_id:id}; },
+    listCases({filter}){ let l=load(); if(me().role==='UNIT') l=l.filter(c=>c.unit_code===me().unit_code); else if(filter.unit_code) l=l.filter(c=>c.unit_code===filter.unit_code);
+      const h=J('ipc_demo_h','[]'); return l.map(status).map(c=>{ const v=h.filter(x=>x.case_id===c.case_id).pop(); return v?{...c,vhv_color:v.color,vhv_date:v.check_date}:c; }).sort((a,b)=>a.state_rank-b.state_rank); },
+    getCase({case_id}){ return {...status(load().find(c=>c.case_id===case_id)),visits:J('ipc_demo_v','[]').filter(v=>v.case_id===case_id),vhv:J('ipc_demo_h','[]').filter(v=>v.case_id===case_id).reverse()}; },
+    saveVisit({case_id,visit}){ const d=load(), c=d.find(x=>x.case_id===case_id), vs=JSON.parse(localStorage.getItem('ipc_demo_v')||'[]'), vid='V'+Date.now();
+      let pid=''; if(visit.photo){ pid='P'+Date.now(); try{ localStorage.setItem('ipc_demo_p_'+pid,visit.photo); }catch(e){ pid=''; } }
+      visit.items.forEach(it=>vs.push({visit_id:vid,case_id,visit_date:visit.visit_date,vitals:visit.vitals,type:it.type,form:it.form,result:it.result,referred:visit.referred,note:visit.note,next_visit:visit.next_visit,photo_id:pid,visitor:me().name}));
+      if(!c.first_visit_date||visit.visit_date<c.first_visit_date) c.first_visit_date=visit.visit_date;
+      const bad=visit.items.filter(i=>i.result!=='ไม่ติดเชื้อ'); c.last_result=bad.length?bad.map(i=>i.result+': '+TYPE_LABEL[i.type]).join(', '):'ไม่ติดเชื้อ';
+      if(visit.close) c.status='CLOSED';
+      localStorage.setItem('ipc_demo',JSON.stringify(d)); localStorage.setItem('ipc_demo_v',JSON.stringify(vs)); return {visit_id:vid}; },
+    getPhoto({photo_id}){ return localStorage.getItem('ipc_demo_p_'+photo_id)||''; },
+    vhvCases(){ const h=J('ipc_demo_h','[]'); return load().filter(c=>c.unit_code===me().unit_code&&c.moo===me().moo&&c.status!=='CLOSED'&&days(c.dc_date,today())<=30)
+      .map(c=>{ const l=h.filter(x=>x.case_id===c.case_id).pop()||{}; return {...c,days:days(c.dc_date,today()),last_color:l.color||'',last_date:l.check_date||''}; }); },
+    saveVhvCheck({case_id,flags,unsure,note}){ const h=J('ipc_demo_h','[]'), color=flags.length?'RED':unsure?'YELLOW':'GREEN', c=load().find(x=>x.case_id===case_id);
+      h.push({check_id:'H'+Date.now(),case_id,check_date:today(),flags:flags.join(','),unsure:unsure?'Y':'',color,note,reporter:me().name,unit_code:c.unit_code,created_at:new Date().toISOString()}); W('ipc_demo_h',h); return {color}; },
+    saveInUnit({rec}){ const a=J('ipc_demo_iu','[]'); if(rec.iu_id){ Object.assign(a.find(x=>x.iu_id===rec.iu_id),rec); } else a.push({...rec,iu_id:'IU'+Date.now(),unit_code:rec.unit_code||me().unit_code,recorder:me().name}); W('ipc_demo_iu',a); return {}; },
+    listInUnit({month}){ return J('ipc_demo_iu','[]').filter(x=>(me().role!=='UNIT'||x.unit_code===me().unit_code)&&x.svc_date.slice(0,7)===month); },
+    saveExposure({rec}){ const a=J('ipc_demo_ex','[]'); if(rec.ex_id){ Object.assign(a.find(x=>x.ex_id===rec.ex_id),rec); } else a.push({...rec,ex_id:'EX'+Date.now(),unit_code:rec.unit_code||me().unit_code}); W('ipc_demo_ex',a); return {}; },
+    listExposure({month}){ return J('ipc_demo_ex','[]').filter(x=>(me().role!=='UNIT'||x.unit_code===me().unit_code)&&x.ex_date.slice(0,7)===month); },
+    dashboard(){ const mine=u=>me().role!=='UNIT'||u===me().unit_code, cs=load();
+      return { cases:cs.filter(c=>mine(c.unit_code)).map(status),
+        visits:J('ipc_demo_v','[]').map(v=>({...v,unit_code:(cs.find(c=>c.case_id===v.case_id)||{}).unit_code})).filter(v=>mine(v.unit_code)),
+        inunit:J('ipc_demo_iu','[]').filter(x=>mine(x.unit_code)), exposure:J('ipc_demo_ex','[]').filter(x=>mine(x.unit_code)),
+        vhv:J('ipc_demo_h','[]').filter(x=>mine(x.unit_code)) }; }
+  };
+})();
+
+/* ===== INIT ===== */
+$('btnLogin').onclick=login; $('pin').onkeydown=e=>{ if(e.key==='Enter') login(); };
+$('btnOut').onclick=logout; $('btnSave').onclick=saveCase; $('btnReload').onclick=loadList; $('fUnit').onchange=loadList;
+$('modal').onclick=e=>{ if(e.target.id==='modal') $('modal').classList.remove('show'); };
+if(!API_URL) $('demoBar').classList.remove('hidden');
+const saved=sessionStorage.getItem('ipc_s');
+if(saved){ Object.assign(S,JSON.parse(saved)); start(); }
+</script>
+</body>
+</html>
