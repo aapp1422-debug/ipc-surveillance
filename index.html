@@ -115,7 +115,8 @@ summary{cursor:pointer}
 
     <!-- REGISTER -->
     <section id="vReg" class="card hidden">
-      <h2>ลงทะเบียนผู้ป่วยเฝ้าระวังการติดเชื้อหลังจำหน่าย</h2>
+      <div id="editBar" class="flag hidden" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px"><span id="editTxt"></span><button class="btn ghost" style="padding:4px 10px" onclick="cancelEdit()">ยกเลิกการแก้ไข</button></div>
+      <h2 id="regTitle">ลงทะเบียนผู้ป่วยเฝ้าระวังการติดเชื้อหลังจำหน่าย</h2>
       <div class="row">
         <div><label>HN <span class="req">*</span></label><input id="f_hn" inputmode="numeric"></div>
         <div><label>AN</label><input id="f_an"></div>
@@ -373,7 +374,8 @@ function start(){
   go(tabs[0][0]);
 }
 
-function go(t){
+function go(t,keepEdit){
+  if(S.editId && !keepEdit && t!=='reg') resetReg();
   S.tab=t;
   $('tabs').querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   [['vReg','reg'],['vList','list'],['vDash','dash'],['vIU','iu'],['vVhv','vhv']].forEach(([id,k])=>$(id).classList.toggle('hidden',t!==k));
@@ -388,7 +390,7 @@ function buildTypes(){
 function selTypes(){ return [...$('typeBox').querySelectorAll('input:checked')].map(i=>i.value); }
 const SUB_ALL = Object.values(SUB).flat();
 function buildSub(){
-  const keep = collectDetails(true);
+  const keep = Object.assign({}, S.preset||{}, collectDetails(true));
   const seen = new Set();
   $('subBox').innerHTML = selTypes().filter(t=>SUB[t]).map(t=>{
     const fs = SUB[t].filter(f=>!seen.has(f[0])); fs.forEach(f=>seen.add(f[0]));
@@ -438,6 +440,43 @@ function missingSub(){
   return [...new Set(miss)];
 }
 
+const REG_F=['hn','an','prefix','fullname','sex','age','phone','caregiver','house_no','moo','tambon','unit_code','ward','dx','admit_date','dc_date','note'];
+function resetReg(){
+  REG_F.forEach(k=>{ if(k!=='ward') $('f_'+k).value=''; }); if(S.user.ward) $('f_ward').value=S.user.ward;
+  S.editId=null; S.preset=null; buildTypes(); $('subBox').innerHTML='';
+  $('editBar').classList.add('hidden'); $('regTitle').textContent='ลงทะเบียนผู้ป่วยเฝ้าระวังการติดเชื้อหลังจำหน่าย';
+  $('btnSave').textContent='บันทึกและส่งต่อ รพ.สต.'; $('f_unit_code').disabled=false;
+}
+function cancelEdit(){ const id=S.editId; resetReg(); go('list'); if(id) openCase(id); }
+/* แก้ไขเคส: ICN/PM/WARD ใช้ฟอร์มลงทะเบียน · รพ.สต. แก้เฉพาะที่อยู่/ผู้ติดต่อ */
+function canEditFull(c){ return ['ICN','PM'].includes(S.user.role) || (S.user.role==='WARD'&&c.reg_by===S.user.name); }
+function editCase(c){
+  $('modal').classList.remove('show');
+  if(!canEditFull(c)) return editUnitCase(c);
+  resetReg(); S.editId=c.case_id; S.preset=c.details||{};
+  REG_F.forEach(k=>{ $('f_'+k).value=c[k]||''; });
+  $('typeBox').querySelectorAll('input').forEach(i=>{ i.checked=c.types.split(',').includes(i.value); i.parentElement.classList.toggle('on',i.checked); });
+  buildSub(); S.preset=null;
+  $('f_unit_code').disabled = S.user.role==='WARD';
+  $('editTxt').innerHTML=`✏️ กำลังแก้ไขเคส <b>${esc(c.case_id)}</b>${c.visits&&c.visits.length?' · มีผลเยี่ยมแล้ว นำประเภทที่เยี่ยมแล้วออกไม่ได้':''}`;
+  $('editBar').classList.remove('hidden'); $('regTitle').textContent='แก้ไขข้อมูลเคส'; $('btnSave').textContent='💾 บันทึกการแก้ไข';
+  go('reg', true); window.scrollTo(0,0);
+}
+function editUnitCase(c){
+  $('sheet').innerHTML=`<h2 style="margin:0">✏️ แก้ไขที่อยู่/ผู้ติดต่อ</h2><div style="color:var(--mu);font-size:14px">${esc(c.fullname)} · ${esc(c.case_id)}</div>
+    <div class="row3"><div><label>บ้านเลขที่</label><input id="eu_house_no" value="${esc(c.house_no)}"></div><div><label>หมู่ <span class="req">*</span></label><input id="eu_moo" inputmode="numeric" value="${esc(c.moo)}"></div><div><label>ตำบล</label><input id="eu_tambon" value="${esc(c.tambon)}"></div></div>
+    <div class="row"><div><label>ผู้ดูแลหลัก</label><input id="eu_caregiver" value="${esc(c.caregiver)}"></div><div><label>เบอร์ติดต่อ</label><input id="eu_phone" value="${esc(c.phone)}"></div></div>
+    <label>ข้อมูลส่งต่อ/หมายเหตุ</label><textarea id="eu_note">${esc(c.note)}</textarea>
+    <p style="font-size:13px;color:var(--mu)">ถ้าผู้ป่วยไม่ได้อยู่ในเขตรับผิดชอบ หรือข้อมูลอื่นผิด ให้แจ้ง ICN เพื่อแก้ไข/ย้ายหน่วย</p>
+    <button class="btn full" id="eu_save">💾 บันทึก</button><button class="btn ghost full" style="margin-top:8px" onclick="openCase('${c.case_id}')">ยกเลิก</button>`;
+  $('modal').classList.add('show');
+  $('eu_save').onclick=async()=>{
+    const data={}; ['house_no','moo','tambon','caregiver','phone','note'].forEach(k=>data[k]=$('eu_'+k).value.trim());
+    if(!data.moo) return toast('กรุณาระบุหมู่');
+    try{ await api('updateCase',{case_id:c.case_id,data}); toast('✅ แก้ไขแล้ว'); loadList(); openCase(c.case_id); }catch(e){ toast(e.message,4000); }
+  };
+}
+
 async function saveCase(){
   const F=['hn','an','prefix','fullname','sex','age','phone','caregiver','house_no','moo','tambon','unit_code','ward','dx','admit_date','dc_date','note'];
   const data={}; F.forEach(k=>data[k]=$('f_'+k).value.trim());
@@ -447,6 +486,13 @@ async function saveCase(){
   miss.push(...missingSub());
   if(miss.length) return toast('กรุณากรอก: '+miss.join(', '),4000);
   $('btnSave').disabled=true;
+  if(S.editId){
+    try{ const r=await api('updateCase',{case_id:S.editId,data});
+      toast(r.changed.length?'✅ บันทึกการแก้ไขแล้ว'+(r.changed.includes('unit_code')?' · แจ้ง รพ.สต. ใหม่แล้ว':''):'ไม่มีข้อมูลที่เปลี่ยน',3500);
+      const id=S.editId; resetReg(); go('list'); openCase(id); }
+    catch(e){ toast(e.message,4500); } finally{ $('btnSave').disabled=false; }
+    return;
+  }
   try{
     const r=await api('registerCase',{data});
     toast('✅ บันทึกแล้ว เลขเคส '+r.case_id+' · ส่งแจ้งเตือน รพ.สต. แล้ว',4000);
@@ -522,9 +568,11 @@ async function openCase(id){
       ${vhvHtml(c.vhv)}
       <div style="display:flex;gap:8px;margin-top:16px;position:sticky;bottom:0;background:#fff;padding-top:8px">
         ${canVisit()&&c.status!=='CLOSED'?'<button class="btn" id="btnVisit" style="flex:1">📝 บันทึกผลเยี่ยม</button>':''}
+        ${(canEditFull(c)||(S.user.role==='UNIT'&&c.unit_code===S.user.unit_code))?'<button class="btn ghost" id="btnEdit">✏️ แก้ไข</button>':''}
         <button class="btn ghost" onclick="$('modal').classList.remove('show')" style="${canVisit()&&c.status!=='CLOSED'?'':'flex:1'}">ปิด</button>
       </div>`;
     if($('btnVisit')) $('btnVisit').onclick=()=>visitForm(c);
+    if($('btnEdit')) $('btnEdit').onclick=()=>editCase(c);
   }catch(e){ $('sheet').innerHTML=`<div class="empty">${esc(e.message)}</div>`; }
 }
 
@@ -1018,7 +1066,7 @@ async function openDevices(){
         <div style="font-size:13px">เปลี่ยนสายล่าสุด ${thDate(t.last_change||t.start_date)} · ครบเปลี่ยน <b style="color:${late?'var(--r)':'inherit'}">${thDate(t.next_due)}${late?' (เกินกำหนด)':''}</b></div>
         <div style="margin-top:6px">${t.ipc_case_id
           ? `<span class="badge b-${t.ipc_result&&t.ipc_result!=='ไม่ติดเชื้อ'?'NORESP':'ONTIME'}">IPC: ${esc(t.ipc_result||t.ipc_state)}</span> <button class="btn ghost" style="padding:4px 10px;font-size:13px" onclick="openCase('${t.ipc_case_id}')">ดูเคส ${t.ipc_case_id}</button>${t.ipc_linked?'':` <button class="btn ghost" style="padding:4px 10px;font-size:13px" onclick="startDevice('${t.did}')">ผูกรายการ</button>`}`
-          : (S.user.role==='ICN'?'<span style="font-size:13px;color:var(--mu)">ยังไม่มีเคส IPC</span>':`<button class="btn" style="padding:6px 12px;font-size:14px" onclick="startDevice('${t.did}')">▶ เริ่มเฝ้าระวัง</button>`)}</div>
+          : `<button class="btn" style="padding:6px 12px;font-size:14px" onclick="startDevice('${t.did}')">▶ เริ่มเฝ้าระวัง</button>`}</div>
       </div>`; }).join(''):'<div class="empty">ไม่มีผู้คาสายในทะเบียน</div>'}
       <button class="btn ghost full" onclick="$('modal').classList.remove('show')">ปิด</button>`;
   }catch(e){ $('sheet').innerHTML=`<div class="empty">อ่านระบบแผลไม่ได้: ${esc(e.message)}</div><button class="btn ghost full" onclick="$('modal').classList.remove('show')">ปิด</button>`; }
@@ -1100,6 +1148,9 @@ const Demo = (()=>{
       const ex=d.find(c=>c.hn===t.hn&&c.status!=='CLOSED'&&c.types.includes('FOLEY')); if(ex){ ex.device_id=did; localStorage.setItem('ipc_demo',JSON.stringify(d)); return {case_id:ex.case_id,linked:true}; }
       const id='IPC2570-'+String(d.length+1).padStart(4,'0'); d.push({case_id:id,hn:t.hn,fullname:t.fullname,prefix:'',age:t.age,moo,house_no,tambon:'',unit_code:t.unit_code,dx:'Cystostomy',dc_date:today(),types:'FOLEY',details:{cath_kind:t.type==='CYSTO'?'Cystostomy':"Foley's cath",cath_date:t.last_change,cath_due:t.next_due},ward:'ทะเบียนแผล/อุปกรณ์สาย',reg_by:me().name,caregiver,phone,note,first_visit_date:'',source:'DEVICE',device_id:did});
       localStorage.setItem('ipc_demo',JSON.stringify(d)); return {case_id:id,linked:false}; },
+    updateCase({case_id,data}){ const d=load(), c=d.find(x=>x.case_id===case_id); const changed=[];
+      Object.keys(data).forEach(k=>{ const v=k==='types'?data.types.join(','):data[k]; if(JSON.stringify(v)!==JSON.stringify(c[k])){ c[k]=v; changed.push(k); } });
+      localStorage.setItem('ipc_demo',JSON.stringify(d)); return {case_id,changed}; },
     getPhoto({photo_id}){ return localStorage.getItem('ipc_demo_p_'+photo_id)||''; },
     vhvCases(){ const h=J('ipc_demo_h','[]'); return load().filter(c=>c.unit_code===me().unit_code&&c.moo===me().moo&&c.status!=='CLOSED'&&days(c.dc_date,today())<=30)
       .map(c=>{ const l=h.filter(x=>x.case_id===c.case_id).pop()||{}; return {...c,days:days(c.dc_date,today()),last_color:l.color||'',last_date:l.check_date||''}; }); },
